@@ -103,6 +103,10 @@ job cards you take). Handwriting font is Caveat Brush: plain Caveat puts the mac
   `ZSV_GUESTS_DB`, `ZSV_SECRET`, `ZSV_TEAM_CODE`, `ZSV_ADMIN_KEY`, `ZSV_PLUS_ONE` (none | guests | all; default all, decided 20.11.2026).
 - **Admin** (POST `/api/zsv` with `{"admin": KEY, "action": …}`): `status` (counts), `links` (name → personal link),
   `savelinks` (writes guests' links into the `Saite` column, 15 rows per call — repeat until `remaining` is 0), `draw` (dry run; add `"confirm": true` to run it).
+  `outbox` (guests with `Ielūgums` = Apstiprināts and an email: id, name, call, email, link; also fills `Saite`) and
+  `sent` (`ids` → `Ielūgums` = Nosūtīts). Used by the Apps Script mailer in Kaspars's Gmail (Sheet "Ziemassvētki 2026
+  ielūgumi", function `autoInvite`, every 10 min): Klaudija adds an approved guest with email in Notion, the mail goes out
+  from kaspars@ and the row turns Nosūtīts.
 - **Design review copy:** `python3 scripts/zsv-preview.py <out.html>` builds a self-contained version (made-up people, in-page stand-in
   for the API, view switcher) that is published as a claude.ai Artifact for comments:
   https://claude.ai/artifact/QRQ8gsP1myk3QSbq14RpQR — after changing `src/ziemassvetki.html`, rebuild and republish to that URL.
