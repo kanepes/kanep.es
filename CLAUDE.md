@@ -96,7 +96,8 @@ job cards you take). Handwriting font is Caveat Brush: plain Caveat puts the mac
   (written to the `Saite` column by the admin action). Team uses one shared link `?t=<ZSV_TEAM_CODE>`: pick your name once
   (`Aizņemts` gets ticked), after that the browser keeps the personal link and the page always shows it to team members
   (copy / share). Another device or cleared browser data loses it: untick `Aizņemts` and the person picks again, answers stay.
-- **Secret Santa:** team rows with RSVP = Jā + `Slepenais vecītis`. The draw ticks `Vecīša izlozē`; who gives to whom is NOT
+- **Secret Santa:** team rows with RSVP = Jā + `Slepenais vecītis`. Sign-up until 9.12.2026 (moved from 6.12). After the draw the
+  checkbox is gone from the form (nobody joins or leaves through it), but the hint (`Vēlmes vecītim`) stays editable and the Santa sees it live. The draw ticks `Vecīša izlozē`; who gives to whom is NOT
   stored: it is the cycle of drawn rows sorted by HMAC(`ZSV_SECRET`, id). Unticking `Vecīša izlozē` for a drop-out re-links
   only their Santa. Changing `ZSV_SECRET` after links went out breaks every link and reshuffles the draw — never rotate it.
 - **Env (Vercel only):** `ZSV_NOTION_TOKEN` (own integration, read + update content, connected to the event page only),
