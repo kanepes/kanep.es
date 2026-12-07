@@ -36,7 +36,7 @@ function remindSilent() {
   let sent = 0;
   d.todo.forEach(function (g) {
     try {
-      GmailApp.sendEmail(g.email, d.text.subject, remindBody_(d.text, g), { name: 'Kaspars / Kaņepes Kultūras centrs' });
+      GmailApp.sendEmail(g.email, d.text.subject, remindBody_(d.text, g), { name: FROM_NAME });
       d.done.push(g.id); sent += 1;
       props.setProperty('ZSV_REMINDED', JSON.stringify(d.done));
     } catch (e) {
