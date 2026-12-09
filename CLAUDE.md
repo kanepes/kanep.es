@@ -16,6 +16,7 @@ Short-link and landing page domain for Kaņepes Kultūras centrs.
 | `kanep.es/pass` | lolo.id abonement page |
 | `kanep.es/pilnais` | lolo.id abonement page |
 | `kanep.es/sofasessions` | kanepes.lv/notikumi/sofa-sessions/ |
+| `kanep.es/sofasessions-en` | kanepes.lv/notikumi/sofa-sessions-en/ — **printed EN QR** (`qr-codes/sofasessions-en.png`); never delete |
 | `kanep.es/khans-flesh`  | kanepes.lv/en/notikumi/khans-flesh (EN-only promo) |
 | `kanep.es/donations`    | kanepes.lv/atbalsti/ |
 | `kanep.es/klara`        | Klara safer-space anonymous report form (Notion) |
