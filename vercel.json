@@ -3,6 +3,7 @@
   "installCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "functions": { "api/zsv.js": { "maxDuration": 60 } },
   "rewrites": [
     { "source": "/apmeklejums", "destination": "/apmeklejums" },
     { "source": "/apmeklejums/print", "destination": "/print" },

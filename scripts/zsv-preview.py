@@ -49,6 +49,8 @@ review = """
       <button type="button" class="mono" id="sc-done" data-scene="done">Pēc atbildes</button>
       <button type="button" class="mono" id="sc-pick" data-scene="pick">Vārda izvēle</button>
       <button type="button" class="mono" id="sc-santa" data-scene="santa">Vecītis izlozēts</button>
+      <button type="button" class="mono" id="sc-late" data-scene="late">Pārdomāja pēc izlozes</button>
+      <button type="button" class="mono" id="sc-wait" data-scene="wait">Gaida pāri</button>
     </div>
   </div>
 """
@@ -82,10 +84,12 @@ mock = r"""
     var count = function (k) { return DB.filter(function (r) { return r.rsvp && r.rsvp !== 'no' && r.parts.indexOf(k) >= 0; }).length; };
     var santa = null;
     if (me.group === 'team') {
-      var cycle = DB.filter(function (r) { return r.inDraw; });
+      var cycle = DB.filter(function (r) { return r.inDraw; }), mine = null;
+      if (cycle.indexOf(me) >= 0) mine = cycle[(cycle.indexOf(me) + 1) % cycle.length];
+      else if (me.to) mine = DB.filter(function (r) { return r.id === me.to; })[0];
       if (!cycle.length) santa = { state: 'open', count: DB.filter(function (r) { return r.group === 'team' && r.santa && r.rsvp === 'yes'; }).length };
-      else if (cycle.indexOf(me) < 0) santa = { state: 'missed', count: cycle.length };
-      else { var to = cycle[(cycle.indexOf(me) + 1) % cycle.length]; santa = { state: 'drawn', count: cycle.length, to: { name: to.name, wish: to.wish } }; }
+      else if (mine) santa = { state: 'drawn', to: { name: mine.name, wish: mine.wish }, away: me.rsvp === 'no' };
+      else santa = { state: me.santa && me.rsvp === 'yes' ? 'waiting' : 'late', lateOpen: true };
     }
     return {
       me: { call: me.call, group: me.group, rsvp: me.rsvp, plus: me.plus, parts: me.parts, shift: me.shift, act: me.act, santa: me.santa, wish: me.wish, note: me.note, show: me.answered ? me.show : true, answered: me.answered, plusAllowed: true },
@@ -103,7 +107,10 @@ mock = r"""
     var coming = b.rsvp !== 'no', parts = coming ? b.parts : [];
     var shift = parts.indexOf('bar') >= 0 ? b.shift : null;
     me.rsvp = b.rsvp; me.parts = parts; me.shift = shift; me.act = parts.indexOf('act') >= 0 ? b.act : ''; me.plus = coming ? b.plus : '';
-    me.santa = b.rsvp === 'yes' && me.group === 'team' && !!b.santa; me.wish = me.santa ? b.wish : ''; me.note = b.note; me.show = !!b.show; me.answered = true;
+    var inMe = me.inDraw || !!me.to;
+    me.santa = me.group === 'team' && (inMe || (b.rsvp === 'yes' && !!b.santa)); me.wish = me.santa ? b.wish : ''; me.note = b.note; me.show = !!b.show; me.answered = true;
+    var w = DB.filter(function (r) { return r.group === 'team' && r.rsvp === 'yes' && r.santa && !r.inDraw && !r.to; });
+    if (DB.some(function (r) { return r.inDraw; }) && w.length >= 2) w.forEach(function (r, i) { r.to = w[(i + 1) % w.length].id; });
     return viewOf(me);
   }
   function api(method, body) {
@@ -118,10 +125,12 @@ js, n = re.subn(r"history\.replaceState\(.*?\)\); ", "", js, count=1)
 assert n == 1
 js = once(js, "var link = location.origin + location.pathname + '?k=' + S.k;", "var link = 'https://kanep.es/zsv?k=a1b2c3d4e5f6a7';")
 scenes = r"""
-  var SCENES = { team: 'mock-4', guest: 'mock-7', done: 'mock-2', pick: '', santa: 'mock-1' };
+  var SCENES = { team: 'mock-4', guest: 'mock-7', done: 'mock-2', pick: '', santa: 'mock-1', late: 'mock-4', wait: 'mock-8' };
   function scene(name) {
     DB = seed();
-    if (name === 'santa') DB.forEach(function (r) { if (r.group === 'team' && r.santa) r.inDraw = true; });
+    if (name === 'santa' || name === 'late' || name === 'wait') DB.forEach(function (r) { if (r.group === 'team' && r.santa) r.inDraw = true; });
+    // Rasa changed her mind after the draw and waits for a pair; in "late", Pēteris joining pairs them.
+    if (name === 'late' || name === 'wait') DB.forEach(function (r) { if (r.id === 'mock-8') { r.rsvp = 'yes'; r.santa = true; r.answered = true; r.claimed = true; } });
     S.k = SCENES[name]; S.team = name === 'pick' ? 'komanda' : ''; S.fresh = false; S.editing = false; S.err = ''; S.dealt = false; S.view = 'loading';
     document.querySelectorAll('.scenes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-scene') === name)); });
     start();

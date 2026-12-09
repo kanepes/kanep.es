@@ -297,7 +297,14 @@
       nYes: 'apstiprinājuši', nMaybe: 'vēl domā', nBar: 'pieteikušies bāram', nAct: ['priekšnesums', 'priekšnesumi'], nCook: ['pavārs', 'pavāri'],
       sDrawnH: 'Tavs slepenais uzdevums', sOpen: 'Atvērt aploksni', sYou: 'Kam tev jāsarūpē dāvaniņa:', sWish: 'Mājiens:', sNoWish: 'Mājiena nav. Uzticies intuīcijai.',
       sRule: 'Līdz 10 €, pašu rokām vai kaut kas labs no mājām, kam laiks pie cita saimnieka. Dāvanu ņem līdzi uz pasākumu, lai plkst. 18:00 to nodotu rokās savam Ziemassvētku draugam. Līdz tam nevienam nesaki.',
-      sMissed: 'Izloze jau notikusi, un tevis tajā nav. Uzraksti Klaudijai Slackā — atradīsim risinājumu.',
+      sMissed: 'Pievienoties vairs nevar caur šo lapu. Ja tomēr gribi piedalīties, dod ziņu Kasparam, kaut ko izdomāsim.',
+      sLate: 'Izloze jau notikusi, bet pārdomāt drīkst. Piesakies, un tiklīdz pievienosies vēl kāds, jūs saņemsiet savus vārdus. Var pievienoties līdz 20. decembrim.',
+      sLateBtn: 'Gribu piedalīties',
+      santaHintLate: 'Izloze jau notika, bet vēl var pievienoties (līdz 20. decembrim). Atzīmē, nosūti atbildi, un tiklīdz pieteiksies vēl kāds, šeit parādīsies tavs vārds.',
+      sWaiting: 'Tu esi pieteicies. Gaidām vēl kādu, kurš pārdomās, un tad šeit parādīsies tavs vārds. Ja līdz 20. decembrim neviens nepievienosies, Kaspars sarūpēs tev pāri.',
+      sBroken: 'Aploksne iestrēga (tā gadās). Tavs vārds ir saglabāts: dod ziņu Kasparam, un viņš to pateiks.',
+      sKeep: 'Vārds ir saglabāts un vairs nemainīsies. Ja aploksne kādreiz nav redzama, dod ziņu Kasparam.',
+      sAway: 'Tu atzīmēji, ka nenāksi. Tavs Ziemassvētku draugs dāvanu tik un tā gaidīs: iedod to līdzi kolēģim vai atstāj KKC birojā.',
       sWait: function (n) { return 'Pieteikties var līdz 9. decembrim, tad izlozēsim. Pagaidām pieteikušies: ' + n + '.'; },
       doorH: 'Šis ir slēgts vakars', door: 'Ieeja ar personīgu ielūgumu. Ja tev tāds ir, atver saiti no sava ielūguma vēlreiz.',
       pickH: 'Čau, komanda!',
@@ -359,7 +366,14 @@
       nYes: 'confirmed', nMaybe: 'still thinking', nBar: 'applied for the bar', nAct: ['performance', 'performances'], nCook: ['cook', 'cooks'],
       sDrawnH: 'Your secret mission', sOpen: 'Open the envelope', sYou: 'Who you are getting a gift for:', sWish: 'Hint:', sNoWish: 'No hint. Trust your intuition.',
       sRule: 'Up to 10 €, handmade, or something good from home that is ready for a new owner. Bring the gift to the party and hand it to your Christmas friend in person at 18:00. Until then, tell no one.',
-      sMissed: 'The draw has already happened without you. Message Klaudija on Slack and we will sort it out.',
+      sMissed: 'Joining through this page is closed. If you still want to take part, tell Kaspars and we will figure something out.',
+      sLate: 'The draw has happened, but you can still change your mind. Join, and as soon as one more person joins, you both get your names. Open until 20 December.',
+      sLateBtn: 'I want to join',
+      santaHintLate: 'The draw has happened, but you can still join (until 20 December). Tick, send your reply, and as soon as one more person joins, your name appears here.',
+      sWaiting: 'You are in. We are waiting for one more person to change their mind, then your name appears here. If nobody joins by 20 December, Kaspars will find you a pair.',
+      sBroken: 'The envelope got stuck (it happens). Your name is saved: tell Kaspars and he will let you know.',
+      sKeep: 'The name is saved and will not change. If the envelope ever goes missing, tell Kaspars.',
+      sAway: 'You said you are not coming. Your Christmas friend is still waiting for a gift: send it with a colleague or leave it at the KKC office.',
       sWait: function (n) { return 'Sign up by 9 December, then we draw. Signed up so far: ' + n + '.'; },
       doorH: 'This is a closed evening', door: 'Entry by personal invitation. If you have one, open the link from your invitation again.',
       pickH: 'Hi, team!',
@@ -542,10 +556,12 @@
       task('bar', t('kBar'), 'peach', t('bar'), t('barHint'), me.parts.indexOf('bar') >= 0, el('div', { class: 'more' }, [el('span', { class: 'hint', text: t('pick') }), grid]), sync),
       task('act', t('kAct'), 'blue', t('act'), t('actHint'), me.parts.indexOf('act') >= 0, el('div', { class: 'more' }, [el('textarea', { name: 'actText', rows: '1', maxlength: '300', placeholder: t('actPh'), text: me.act })]), sync)
     ];
-    var santaTask = null;
-    if (S.data.santa && S.data.santa.state === 'open') {
-      santaTask = task('santa', t('santaH'), 'santa', t('santa'), t('santaHint'), me.santa,
+    var santaTask = null, ss = S.data.santa && S.data.santa.state;
+    // Before the draw, and after it for anyone without an envelope while late joining is open (Kaspars, 09.12).
+    if (ss === 'open' || ss === 'late' || (ss === 'waiting' && S.data.santa.lateOpen)) {
+      santaTask = task('santa', t('santaH'), 'santa', t('santa'), ss === 'open' ? t('santaHint') : t('santaHintLate'), me.santa,
         el('div', { class: 'more' }, [el('input', { type: 'text', name: 'wish', maxlength: '200', placeholder: t('wishPh'), value: me.wish })]), sync);
+      santaTask.id = 'santatask';
       tasks.push(santaTask);
     }
     // After the draw the sign-up is closed, but the hint stays editable (decided 07.12.2026).
@@ -654,11 +670,23 @@
   function santaCard(s) {
     if (!s || s.state === 'open') return null;
     var c = card('santa tape', [el('h3', { text: t('sDrawnH') })], { style: '--r:1deg' });
-    if (s.state === 'missed') c.appendChild(el('p', { text: t('sMissed') }));
-    else {
+    if (s.state === 'missed' || s.state === 'waiting' || s.state === 'broken') c.appendChild(el('p', { text: t(s.state === 'missed' ? 'sMissed' : s.state === 'waiting' ? 'sWaiting' : 'sBroken') }));
+    else if (s.state === 'late') {
+      c.appendChild(el('p', { text: t('sLate') }));
+      c.appendChild(el('button', { type: 'button', class: 'btn', text: t('sLateBtn'), on: { click: function () {
+        S.editing = true; render();
+        // Joining means bringing a gift on 22.12, so the reply becomes "Būšu" (still changeable before sending).
+        var yes = document.querySelector('input[name="rsvp"][value="yes"]');
+        if (yes && !yes.checked) yes.click();
+        var box = document.getElementById('santatask');
+        if (box) { if (box._in && !box._in.checked) box._in.click(); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      } } }));
+    } else if (s.state === 'drawn' && s.to) {
       var inside = el('div', { hidden: true }, [
         el('p', { style: 'margin:0', text: t('sYou') }), el('span', { class: 'name', text: s.to.name }),
-        el('p', { text: s.to.wish ? t('sWish') + ' ' + s.to.wish : t('sNoWish') }), el('p', { class: 'hint', text: t('sRule') })
+        el('p', { text: s.to.wish ? t('sWish') + ' ' + s.to.wish : t('sNoWish') }), el('p', { class: 'hint', text: t('sRule') }),
+        s.away ? el('p', { class: 'hint', text: t('sAway') }) : null,
+        el('p', { class: 'hint', text: t('sKeep') })
       ]);
       var open = el('button', { type: 'button', class: 'btn', text: t('sOpen'), on: { click: function () { open.hidden = true; inside.hidden = false; } } });
       c.appendChild(open); c.appendChild(inside);
