@@ -97,14 +97,16 @@ job cards you take). Handwriting font is Caveat Brush: plain Caveat puts the mac
   (written to the `Saite` column by the admin action). Team uses one shared link `?t=<ZSV_TEAM_CODE>`: pick your name once
   (`Aizņemts` gets ticked), after that the browser keeps the personal link and the page always shows it to team members
   (copy / share). Another device or cleared browser data loses it: untick `Aizņemts` and the person picks again, answers stay.
-- **Secret Santa:** team rows with RSVP = Jā + `Slepenais vecītis`. Sign-up until 9.12.2026 (moved from 6.12). After the draw the
-  checkbox is gone from the form (nobody joins or leaves through it), but the hint (`Vēlmes vecītim`) stays editable and the Santa sees it live. The draw ticks `Vecīša izlozē`; who gives to whom is NOT
-  stored: it is the cycle of drawn rows sorted by HMAC(`ZSV_SECRET`, id). Unticking `Vecīša izlozē` for a drop-out re-links
-  only their Santa. Changing `ZSV_SECRET` after links went out breaks every link and reshuffles the draw — never rotate it.
+- **Secret Santa:** team rows with RSVP = Jā + `Slepenais vecītis`. The draw (9.12.2026 20:00) ticks `Vecīša izlozē` and seals
+  each giver's recipient (AES-GCM, key from `ZSV_SECRET`) into their own row, column `Vecīša aploksne`. **A given name never
+  changes** (Kaspars, 09.12): the page reads only the envelope; unticking or dropping out changes nobody's name. A drop-out keeps
+  their envelope (the page asks them to send the gift with a colleague). After the draw, team members may still join until 20.12
+  (`ZSV_LATE_UNTIL`): as soon as two or more wait, they get their own circle. A lone late joiner is paired by hand (`seal`).
+  The hint (`Vēlmes vecītim`) stays editable; the Santa sees it live. Changing `ZSV_SECRET` breaks every link and every envelope — never rotate it.
 - **Env (Vercel only):** `ZSV_NOTION_TOKEN` (own integration, read + update content, connected to the event page only),
   `ZSV_GUESTS_DB`, `ZSV_SECRET`, `ZSV_TEAM_CODE`, `ZSV_ADMIN_KEY`, `ZSV_PLUS_ONE` (none | guests | all; default all, decided 20.11.2026).
 - **Admin** (POST `/api/zsv` with `{"admin": KEY, "action": …}`): `status` (counts), `links` (name → personal link),
-  `savelinks` (writes guests' links into the `Saite` column, 15 rows per call — repeat until `remaining` is 0), `draw` (dry run; add `"confirm": true` to run it).
+  `savelinks` (writes guests' links into the `Saite` column, 15 rows per call — repeat until `remaining` is 0), `draw` (dry run; add `"confirm": true` to run it; safe to repeat if it stops half way), `pairs` (who gives to whom, optional `who` filter — for Kaspars when someone forgot), `seal` (`from`, `to`, `confirm`: one recipient by hand for someone without an envelope).
   `outbox` (guests with `Ielūgums` = Apstiprināts and an email: id, name, call, email, link; also fills `Saite`) and
   `sent` (`ids` → `Ielūgums` = Nosūtīts). Used by the Apps Script mailer in Kaspars's Gmail (Sheet "Ziemassvētki 2026
   ielūgumi", function `autoInvite`, every 10 min): Klaudija adds an approved guest with email in Notion, the mail goes out
