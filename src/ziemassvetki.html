@@ -118,6 +118,18 @@
 
   /* reply */
   form { margin:0; }
+  /* how to send: hand-written note on top, a dashed rail down the left margin ending at the button */
+  #talons { position:relative; }
+  #talons::before { content:""; position:absolute; left:-8px; top:46px; bottom:62px; border-left:2px dashed var(--accent); opacity:.55; pointer-events:none; }
+  #talons::after { content:""; position:absolute; left:-12px; bottom:56px; width:8px; height:8px; border-right:2px solid var(--accent); border-bottom:2px solid var(--accent); transform:rotate(45deg); opacity:.8; pointer-events:none; }
+  .howsend { color:var(--accent); font-size:23px; line-height:1.1; margin:0 4px 14px; transform:rotate(-1.2deg); }
+  .howsend .arr { display:inline-block; margin-left:6px; animation:nudge 1.6s ease-in-out infinite; }
+  .btn.unsent { box-shadow:0 0 0 0 rgba(236,113,54,.7); animation:ping 1.8s ease-out infinite; }
+  .unsentpill { position:fixed; left:50%; bottom:max(14px, env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:20; font-family:var(--hand); font-size:21px; line-height:1; background:var(--accent); color:#fff; border:0; border-radius:999px; padding:11px 18px 9px; box-shadow:0 10px 24px -8px rgba(0,0,0,.8); cursor:pointer; white-space:nowrap; }
+  .unsentpill:focus-visible { outline:2px solid var(--cream); outline-offset:2px; }
+  @keyframes nudge { 0%,100% { transform:translateY(0); } 50% { transform:translateY(4px); } }
+  @keyframes ping { 0% { box-shadow:0 0 0 0 rgba(236,113,54,.7); } 70%,100% { box-shadow:0 0 0 12px rgba(236,113,54,0); } }
+  @media (prefers-reduced-motion:reduce) { .howsend .arr, .btn.unsent { animation:none; } }
   fieldset { border:0; margin:0; padding:0; min-width:0; }
   .ask { --r:.5deg; }
   .ask h3, .last h3 { font-family:var(--bravo); font-weight:400; text-transform:uppercase; font-size:24px; letter-spacing:.03em; margin:0 0 12px; line-height:1; }
@@ -275,6 +287,7 @@
       note: 'Kaut kas, kas mums jāzina?', notePh: 'alerģijas, jautājumi, idejas',
       show: 'Rādīt manu vārdu citiem ielūgtajiem',
       send: 'Nosūtīt atbildi', sending: 'Sūtām…',
+      howSend: 'Izdari izvēles un spied „Nosūtīt atbildi” pašā apakšā', unsent: 'Atbilde vēl nav nosūtīta',
       doneYes: 'Tiekamies!', doneMaybe: 'Turam īkšķus!', doneNo: 'Žēl. Nākamgad!',
       doneSub: 'Atbilde saņemta. To var mainīt līdz 16. decembrim.', doneParts: 'Tavi pieteikumi. Pieteikties var līdz 16. decembrim, tad izvēlēsimies un paziņosim.',
       decH: 'Tavs uzdevums vakarā', decOk: 'Apstiprināts. Paldies, ka piedalies!', decWhere: { cook: 'virtuvē', bar: 'aiz bāra', act: 'uz skatuves' }, decAnd: ' un ',
@@ -282,8 +295,8 @@
       rShift: 'Bāra maiņa', rCook: 'Vakariņu gatavošana ar AUSTRU', rAct: 'Priekšnesums', rSanta: 'Slepenais vecītis: piedalos', rPlus: 'Kopā ar',
       whoH: 'Kas jau nāk', whoEmpty: 'Pagaidām klusums. Tu vari būt pirmais.',
       nYes: 'apstiprinājuši', nMaybe: 'vēl domā', nBar: 'pieteikušies bāram', nAct: ['priekšnesums', 'priekšnesumi'], nCook: ['pavārs', 'pavāri'],
-      sDrawnH: 'Tavs slepenais uzdevums', sOpen: 'Atvērt aploksni', sYou: 'Tu esi slepenais vecītis:', sWish: 'Mājiens:', sNoWish: 'Mājiena nav. Uzticies intuīcijai.',
-      sRule: 'Līdz 10 €, pašu rokām vai kaut kas labs no mājām, kam laiks pie cita saimnieka. Dāvanu atnes 22. decembrī uz 17:00 un nevienam nesaki.',
+      sDrawnH: 'Tavs slepenais uzdevums', sOpen: 'Atvērt aploksni', sYou: 'Kam tev jāsarūpē dāvaniņa:', sWish: 'Mājiens:', sNoWish: 'Mājiena nav. Uzticies intuīcijai.',
+      sRule: 'Līdz 10 €, pašu rokām vai kaut kas labs no mājām, kam laiks pie cita saimnieka. Dāvanu ņem līdzi uz pasākumu, lai plkst. 18:00 to nodotu rokās savam Ziemassvētku draugam. Līdz tam nevienam nesaki.',
       sMissed: 'Izloze jau notikusi, un tevis tajā nav. Uzraksti Klaudijai Slackā — atradīsim risinājumu.',
       sWait: function (n) { return 'Pieteikties var līdz 9. decembrim, tad izlozēsim. Pagaidām pieteikušies: ' + n + '.'; },
       doorH: 'Šis ir slēgts vakars', door: 'Ieeja ar personīgu ielūgumu. Ja tev tāds ir, atver saiti no sava ielūguma vēlreiz.',
@@ -336,6 +349,7 @@
       note: 'Anything we should know?', notePh: 'allergies, questions, ideas',
       show: 'Show my name to other invited people',
       send: 'Send reply', sending: 'Sending…',
+      howSend: 'Make your choices, then press “Send reply” at the very bottom', unsent: 'Your reply is not sent yet',
       doneYes: 'See you there!', doneMaybe: 'Fingers crossed!', doneNo: 'Pity. Next year!',
       doneSub: 'Reply received. You can change it until 16 December.', doneParts: 'Your applications. You can apply until 16 December, then we choose and let you know.',
       decH: 'Your part on the night', decOk: 'Confirmed. Thank you for taking part!', decWhere: { cook: 'in the kitchen', bar: 'behind the bar', act: 'on stage' }, decAnd: ' and ',
@@ -343,8 +357,8 @@
       rShift: 'Bar shift', rCook: 'Cooking dinner with AUSTRA', rAct: 'Performance', rSanta: 'Secret Santa: I am in', rPlus: 'Coming with',
       whoH: 'Who is coming', whoEmpty: 'Quiet so far. You can be the first.',
       nYes: 'confirmed', nMaybe: 'still thinking', nBar: 'applied for the bar', nAct: ['performance', 'performances'], nCook: ['cook', 'cooks'],
-      sDrawnH: 'Your secret mission', sOpen: 'Open the envelope', sYou: 'You are the Secret Santa of:', sWish: 'Hint:', sNoWish: 'No hint. Trust your intuition.',
-      sRule: 'Up to 10 €, handmade, or something good from home that is ready for a new owner. Bring the gift on 22 December at 17:00 and tell no one.',
+      sDrawnH: 'Your secret mission', sOpen: 'Open the envelope', sYou: 'Who you are getting a gift for:', sWish: 'Hint:', sNoWish: 'No hint. Trust your intuition.',
+      sRule: 'Up to 10 €, handmade, or something good from home that is ready for a new owner. Bring the gift to the party and hand it to your Christmas friend in person at 18:00. Until then, tell no one.',
       sMissed: 'The draw has already happened without you. Message Klaudija on Slack and we will sort it out.',
       sWait: function (n) { return 'Sign up by 9 December, then we draw. Signed up so far: ' + n + '.'; },
       doorH: 'This is a closed evening', door: 'Entry by personal invitation. If you have one, open the link from your invitation again.',
@@ -513,6 +527,7 @@
       three.appendChild(el('label', {}, [el('input', { type: 'radio', name: 'rsvp', value: v, checked: me.rsvp === v, on: { change: sync } }), t(v)]));
     });
     var plusBox = me.plusAllowed ? el('label', { class: 'field' }, [el('span', { text: t('plus') }), el('input', { type: 'text', name: 'plus', maxlength: '60', placeholder: t('plusPh'), value: me.plus })]) : null;
+    form.appendChild(el('p', { class: 'howsend hand' }, [el('span', { text: t('howSend') }), el('span', { class: 'arr', 'aria-hidden': 'true', text: '↓' })]));
     form.appendChild(card('tape ask', [el('h3', { text: t('q') }), three, plusBox]));
 
     var grid = el('div', { class: 'slots' });
@@ -554,6 +569,20 @@
       option('show', t('show'), me.show), send, msg
     ], { style: 'margin-top:16px' }));
 
+    // Unsent changes: the button pulses, and while it is below the screen a pill points down to it (Laura, 09.12).
+    var pill = el('button', { type: 'button', class: 'unsentpill', hidden: true, text: '↓ ' + t('unsent'), on: { click: function () {
+      send.scrollIntoView({ behavior: 'smooth', block: 'center' }); send.focus({ preventScroll: true });
+    } } });
+    form.appendChild(pill);
+    var dirty = false, below = true;
+    function showPill() { pill.hidden = !(dirty && below && !send.disabled); }
+    function markDirty() { if (dirty) return; dirty = true; send.classList.add('unsent'); showPill(); }
+    form.addEventListener('change', markDirty);
+    form.addEventListener('input', markDirty);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { below = !e.isIntersecting && e.boundingClientRect.top > 0; showPill(); }); }).observe(send);
+    }
+
     function val(n) { var f = form.elements[n]; return f ? f.value : ''; }
     function on(n) { var f = form.elements[n]; return !!(f && f.checked); }
     function sync() {
@@ -573,7 +602,7 @@
       if (!r) { msg.textContent = t('eRsvp'); msg.hidden = false; return; }
       var p = ['cook', 'bar', 'act'].filter(on);
       if (!closed && r !== 'no' && on('bar') && !val('shift')) { msg.textContent = t('eShift'); msg.hidden = false; return; }
-      send.disabled = true; send.textContent = t('sending');
+      send.disabled = true; send.textContent = t('sending'); pill.hidden = true;
       api('POST', { k: S.k, rsvp: r, parts: p, shift: val('shift'), act: val('actText'), plus: val('plus'), santa: on('santa'), wish: val('wish'), note: val('note'), show: on('show') })
         .then(function (j) {
           if (j.me) { S.data = j; S.editing = false; render(); var d = document.getElementById('done'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -663,7 +692,9 @@
     if (S.view !== 'main') return app.appendChild(el('section', { class: 'zone narrow' }, [card('tape', [el('p', { text: t('loading') })])]));
     var d = S.data, me = d.me;
     var a = el('div'), b = el('div');
-    [invite(me), santaCard(d.santa), programme(me)].forEach(function (n) { if (n) a.appendChild(n); });
+    // After the draw the envelope goes first (Kaspars, 09.12). Guests never get a Santa card, so their order is unchanged.
+    var envelope = santaCard(d.santa), drawn = !!(envelope && d.santa.state === 'drawn');
+    (drawn ? [envelope, invite(me), programme(me)] : [invite(me), envelope, programme(me)]).forEach(function (n) { if (n) a.appendChild(n); });
     [(me.answered && !S.editing) ? done(me) : coupon(me, d.party), who(d.party, d.santa)].forEach(function (n) { if (n) b.appendChild(n); });
     app.className = 'cols' + (S.dealt ? '' : ' deal');
     if (me.group === 'team' && !S.fresh) b.appendChild(el('p', { class: 'fine mylink' }, [el('span', { text: t('keepShort') })].concat(linkButtons('linkbtn mono'))));
