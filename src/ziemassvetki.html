@@ -274,7 +274,7 @@
       ],
       progNote: 'Programma vēl mainīsies — to veido arī tie, kas piesakās zemāk.',
       rsvpH: 'Lūdzu, atbildi šeit', q: 'Vai būsi?', yes: 'Būšu', maybe: 'Varbūt', no: 'Netikšu',
-      partsH: 'Izvēlies, kur vēlies piedalīties, būs jautrāk.', partsSub: 'Brīva izvēle. Var arī vienkārši izbaudīt vakaru. Šie ir pieteikumi: pieteikties var līdz 16. decembrim, tad izvēlēsimies un paziņosim.', partsClosed: 'Pieteikšanās virtuvei, bāram un skatuvei noslēdzās 16. decembrī. Kurš ko darīs, paziņosim.',
+      partsH: 'Izvēlies, kur vēlies piedalīties, būs jautrāk.', partsSub: 'Brīva izvēle. Var arī vienkārši izbaudīt vakaru. Šie ir pieteikumi: pieteikties var līdz 16. decembrim, tad izvēlēsimies un paziņosim.', partsClosed: 'Pieteikšanās virtuvei, bāram un skatuvei noslēdzās 16. decembrī. Kurš ko darīs, paziņosim.', partsEarly: 'Pieteikšanās bāra maiņām un virtuvei ir slēgta, pieteikumu jau ir gana. Priekšnesumu var pieteikt līdz 16. decembrim. Kurš ko darīs, paziņosim.',
       cook: 'Gatavošu vakariņas kopā ar AUSTRU', cookHint: 'Kopā izdomāsiet, ko gatavot un pasniegt viesiem, lai cik dažādas būtu gaumes. Iespējams, būs jāierodas pirms 19:00, precīzu laiku paziņosim.',
       bar: 'Stundu nostrādāšu aiz bāra', barHint: 'Kopā ar nejauši izlozētu pārinieku. Jālej dzērieni, kases nav.',
       pick: 'Piesakies uz vienu stundu', free: 'brīvs', full: 'pilns', applied: 'piet.',
@@ -343,7 +343,7 @@
       ],
       progNote: 'The programme will change — it is also made by those who sign up below.',
       rsvpH: 'Please reply here', q: 'Will you come?', yes: 'Yes', maybe: 'Maybe', no: 'No',
-      partsH: 'Pick where you want to join in – it is more fun.', partsSub: 'Entirely up to you. You can also simply enjoy the evening. These are applications: you can apply until 16 December, then we choose and let you know.', partsClosed: 'Applications for the kitchen, bar and stage closed on 16 December. We will let you know who does what.',
+      partsH: 'Pick where you want to join in – it is more fun.', partsSub: 'Entirely up to you. You can also simply enjoy the evening. These are applications: you can apply until 16 December, then we choose and let you know.', partsClosed: 'Applications for the kitchen, bar and stage closed on 16 December. We will let you know who does what.', partsEarly: 'Applications for bar shifts and the kitchen are closed, we have plenty. You can still offer a performance until 16 December. We will let you know who does what.',
       cook: 'I will cook dinner with AUSTRA', cookHint: 'Together you will decide what to cook and serve, for every kind of taste. You may need to arrive before 19:00; we will confirm the time.',
       bar: 'I will work one hour behind the bar', barHint: 'With a randomly drawn partner. You pour drinks, there is no till.',
       pick: 'Apply for one hour', free: 'free', full: 'full', applied: 'applied',
@@ -571,11 +571,15 @@
         el('input', { type: 'text', name: 'wish', maxlength: '200', placeholder: t('wishPh'), value: me.wish })])], { style: 'margin-top:16px' });
     }
     var closed = S.data.applyOpen === false;
-    if (closed) tasks.slice(0, 3).forEach(function (c) {
+    // Parts close one by one (bar + kitchen 13.12, stage 16.12); a closed part shows only if the person had it.
+    var shut = closed ? ['cook', 'bar', 'act'] : (S.data.closedParts || []);
+    var early = !closed && shut.length > 0;
+    tasks.slice(0, 3).forEach(function (c, i) {
+      if (shut.indexOf(['cook', 'bar', 'act'][i]) < 0) return;
       c.hidden = !c._in.checked;
       Array.prototype.forEach.call(c.querySelectorAll('input, textarea'), function (f) { f.disabled = true; });
     });
-    var rest = el('div', {}, [el('p', { class: 'onboard', style: 'margin-top:22px' }, [el('b', { text: t('partsH') }), el('small', { text: closed ? t('partsClosed') : t('partsSub') })])].concat(tasks).concat(wishBox ? [wishBox] : []));
+    var rest = el('div', {}, [el('p', { class: 'onboard', style: 'margin-top:22px' }, [el('b', { text: t('partsH') }), el('small', { text: closed ? t('partsClosed') : early ? t('partsEarly') : t('partsSub') })])].concat(tasks).concat(wishBox ? [wishBox] : []));
     form.appendChild(rest);
 
     var send = el('button', { type: 'submit', class: 'btn', style: 'margin-top:14px', text: t('send') });
@@ -617,7 +621,7 @@
       var r = val('rsvp');
       if (!r) { msg.textContent = t('eRsvp'); msg.hidden = false; return; }
       var p = ['cook', 'bar', 'act'].filter(on);
-      if (!closed && r !== 'no' && on('bar') && !val('shift')) { msg.textContent = t('eShift'); msg.hidden = false; return; }
+      if (shut.indexOf('bar') < 0 && r !== 'no' && on('bar') && !val('shift')) { msg.textContent = t('eShift'); msg.hidden = false; return; }
       send.disabled = true; send.textContent = t('sending'); pill.hidden = true;
       api('POST', { k: S.k, rsvp: r, parts: p, shift: val('shift'), act: val('actText'), plus: val('plus'), santa: on('santa'), wish: val('wish'), note: val('note'), show: on('show') })
         .then(function (j) {
@@ -661,7 +665,7 @@
       el('span', { class: 'hand', text: me.rsvp === 'yes' ? t('doneYes') : me.rsvp === 'maybe' ? t('doneMaybe') : t('doneNo') }),
       el('p', { text: t('doneSub') }),
       recap.childNodes.length ? recap : null,
-      recap.childNodes.length && me.parts.length && !dec ? el('p', { class: 'hint', text: S.data.applyOpen === false ? t('partsClosed') : t('doneParts') }) : null,
+      recap.childNodes.length && me.parts.length && !dec ? el('p', { class: 'hint', text: S.data.applyOpen === false ? t('partsClosed') : (S.data.closedParts || []).length ? t('partsEarly') : t('doneParts') }) : null,
       decided,
       el('button', { type: 'button', class: 'btn ghost small', text: t('edit'), on: { click: function () { S.editing = true; render(); } } })
     ], { id: 'done' })]);
