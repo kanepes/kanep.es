@@ -262,8 +262,8 @@
       p3: 'Mājas svētki, tāpat kā pati Kaņepe, turas uz tiem, kas piedalās. Tāpēc aiz letes, pie plīts un pie pults aicinām ikkatru pasākuma viesi – pa stundai. Protams, tā ir izvēle, nevis obligāta.',
       whenTeam: 'Tiekamies otrdien, 22. decembrī, plkst. 17:00 Skolas ielā 15. Vispirms tikai komanda, no 19:00 pievienojas viesi. Svinam vismaz līdz 23:00. Vai kas zin, līdz cikiem.',
       whenGuest: 'Tiekamies otrdien, 22. decembrī, plkst. 19:00 Skolas ielā 15 — Kaņepes Kultūras centrā. Svinam vismaz līdz 23:00. Var gadīties ilgāk, kā jau parasti.',
-      by: 'Par ierašanos lūdzam paziņot līdz 16. decembrim.', byTeam: 'Par ierašanos lūdzam paziņot līdz 9. decembrim.',
-      zInv: 'Ielūgums', jump: 'Atbildēt ↓', personal: 'personīgs', tagTeam: 'komanda', take: 'pieteikties', shutTag: 'pieteikšanās slēgta', mine: 'pieteicies', until: 'līdz 16.12.', untilTeam: 'līdz 6.12.',
+      by: 'Atbildi drīzāk, lai būtu viesu sarakstā.', byTeam: 'Atbildi drīzāk, lai būtu viesu sarakstā.',
+      zInv: 'Ielūgums', jump: 'Atbildēt ↓', personal: 'personīgs', tagTeam: 'komanda', take: 'pieteikties', shutTag: 'pieteikšanās slēgta', mine: 'pieteicies', until: 'Atbildi drīzāk, lai būtu viesu sarakstā', untilTeam: 'Atbildi drīzāk, lai būtu viesu sarakstā',
       kCook: 'virtuve', kBar: 'bārs', kAct: 'skatuve', kSanta: 'tikai komandai',
       progH: 'Vakara gaita', draft: 'melnraksts',
       prog: [
@@ -331,8 +331,8 @@
       p3: 'A house celebration, like Kaņepe itself, runs on the people who take part. So we invite every guest to take a turn behind the bar, at the stove or at the decks – an hour at a time. Of course, it is a choice, not a must.',
       whenTeam: 'See you on Tuesday, 22 December at 17:00, Skolas iela 15. Team only at first, guests join from 19:00. We celebrate until at least 23:00. Who knows how late after that.',
       whenGuest: 'See you on Tuesday, 22 December at 19:00, Skolas iela 15 — Kaņepes Kultūras centrs. We celebrate until at least 23:00. It may well go on longer, as usual.',
-      by: 'Please let us know by 16 December.', byTeam: 'Please let us know by 9 December.',
-      zInv: 'Invitation', jump: 'Reply ↓', personal: 'personal', tagTeam: 'team', take: 'apply', shutTag: 'applications closed', mine: 'applied', until: 'by 16 Dec', untilTeam: 'by 6 Dec',
+      by: 'Reply soon to be on the guest list.', byTeam: 'Reply soon to be on the guest list.',
+      zInv: 'Invitation', jump: 'Reply ↓', personal: 'personal', tagTeam: 'team', take: 'apply', shutTag: 'applications closed', mine: 'applied', until: 'Reply soon to be on the guest list', untilTeam: 'Reply soon to be on the guest list',
       kCook: 'kitchen', kBar: 'bar', kAct: 'stage', kSanta: 'team only',
       progH: 'The evening', draft: 'draft',
       prog: [
@@ -664,7 +664,8 @@
         missed.length ? el('p', { class: 'hint', text: t('decNo')(said) }) : null
       ]);
     }
-    return zone(t('rsvpH'), t('until'), [card('tape done', [
+    // Already answered: no 'reply soon' note (17.12).
+    return zone(t('rsvpH'), null, [card('tape done', [
       el('div', { class: 'stamp', 'aria-hidden': 'true' }, [el('b', { text: me.rsvp === 'yes' ? t('yes') : me.rsvp === 'maybe' ? t('maybe') : t('no') }), el('span', { class: 'mono', text: 'KKC · 22.12' })]),
       el('span', { class: 'hand', text: me.rsvp === 'yes' ? t('doneYes') : me.rsvp === 'maybe' ? t('doneMaybe') : t('doneNo') }),
       el('p', { text: t('doneSub') }),
