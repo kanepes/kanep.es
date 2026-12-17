@@ -117,6 +117,16 @@ job cards you take). Handwriting font is Caveat Brush: plain Caveat puts the mac
 - **Local preview without Notion:** `npm run build && ZSV_STORE=mock PORT=3939 node scripts/dev-server.js` →
   `http://127.0.0.1:3939/zsv?t=komanda` (team picker); admin key `admin`.
 
+## Ziedojumi — `api/everypay.js` (added 2026-12-17)
+
+EveryPay calls `https://kanep.es/api/everypay` after each donation attempt; the function reads the payment back from EveryPay and
+writes one row to the Notion database "🎁 Ziedojumi". It answers 503 until its env vars are set. Setup and runbook:
+private repo `klkc-biedriba`, `projects/ziedojumi-online/README.md`.
+
+- **Env (Vercel only):** `EVERYPAY_API_USERNAME`, `EVERYPAY_API_SECRET`, `DONATIONS_NOTION_TOKEN` (own integration, connected to that
+  database only), `DONATIONS_DB`.
+- **2027:** Swedbank replaces EveryPay with Swedbank Pay. Only `readPayment()` and the callback setting depend on EveryPay.
+
 ## Hosting
 
 - **Platform:** Vercel (Hobby plan, free)
