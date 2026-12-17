@@ -274,7 +274,7 @@
       ],
       progNote: 'Programma vēl mainīsies — to veido arī tie, kas piesakās zemāk.',
       rsvpH: 'Lūdzu, atbildi šeit', q: 'Vai būsi?', yes: 'Būšu', maybe: 'Varbūt', no: 'Netikšu',
-      partsH: 'Izvēlies, kur vēlies piedalīties, būs jautrāk.', partsSub: 'Brīva izvēle. Var arī vienkārši izbaudīt vakaru. Šie ir pieteikumi: pieteikties var līdz 16. decembrim, tad izvēlēsimies un paziņosim.', partsClosed: 'Pieteikšanās virtuvei, bāram un skatuvei noslēdzās 16. decembrī. Kurš ko darīs, paziņosim.', partsEarly: 'Pieteikšanās bāra maiņām un virtuvei ir slēgta, pieteikumu jau ir gana. Priekšnesumu var pieteikt līdz 16. decembrim. Kurš ko darīs, paziņosim.',
+      partsH: 'Izvēlies, kur vēlies piedalīties, būs jautrāk.', partsSub: 'Brīva izvēle. Var arī vienkārši izbaudīt vakaru. Šie ir pieteikumi: pieteikties var līdz 16. decembrim, tad izvēlēsimies un paziņosim.', partsClosed: 'Pieteikšanās virtuvei, bāram un skatuvei noslēdzās 16. decembrī. Kurš ko darīs, paziņosim.', partsHClosed: 'Priekšnesumi būs daudz, nāc tik baudīt!', partsEarly: 'Pieteikšanās bāra maiņām un virtuvei ir slēgta, pieteikumu jau ir gana. Priekšnesumu var pieteikt līdz 16. decembrim. Kurš ko darīs, paziņosim.',
       cook: 'Gatavošu vakariņas kopā ar AUSTRU', cookHint: 'Kopā izdomāsiet, ko gatavot un pasniegt viesiem, lai cik dažādas būtu gaumes. Iespējams, būs jāierodas pirms 19:00, precīzu laiku paziņosim.',
       bar: 'Stundu nostrādāšu aiz bāra', barHint: 'Kopā ar nejauši izlozētu pārinieku. Jālej dzērieni, kases nav.',
       pick: 'Piesakies uz vienu stundu', free: 'brīvs', full: 'pilns', applied: 'piet.',
@@ -343,7 +343,7 @@
       ],
       progNote: 'The programme will change — it is also made by those who sign up below.',
       rsvpH: 'Please reply here', q: 'Will you come?', yes: 'Yes', maybe: 'Maybe', no: 'No',
-      partsH: 'Pick where you want to join in – it is more fun.', partsSub: 'Entirely up to you. You can also simply enjoy the evening. These are applications: you can apply until 16 December, then we choose and let you know.', partsClosed: 'Applications for the kitchen, bar and stage closed on 16 December. We will let you know who does what.', partsEarly: 'Applications for bar shifts and the kitchen are closed, we have plenty. You can still offer a performance until 16 December. We will let you know who does what.',
+      partsH: 'Pick where you want to join in – it is more fun.', partsSub: 'Entirely up to you. You can also simply enjoy the evening. These are applications: you can apply until 16 December, then we choose and let you know.', partsClosed: 'Applications for the kitchen, bar and stage closed on 16 December. We will let you know who does what.', partsHClosed: 'There will be plenty of performances – just come and enjoy!', partsEarly: 'Applications for bar shifts and the kitchen are closed, we have plenty. You can still offer a performance until 16 December. We will let you know who does what.',
       cook: 'I will cook dinner with AUSTRA', cookHint: 'Together you will decide what to cook and serve, for every kind of taste. You may need to arrive before 19:00; we will confirm the time.',
       bar: 'I will work one hour behind the bar', barHint: 'With a randomly drawn partner. You pour drinks, there is no till.',
       pick: 'Apply for one hour', free: 'free', full: 'full', applied: 'applied',
@@ -579,7 +579,7 @@
       c.hidden = !c._in.checked;
       Array.prototype.forEach.call(c.querySelectorAll('input, textarea'), function (f) { f.disabled = true; });
     });
-    var rest = el('div', {}, [el('p', { class: 'onboard', style: 'margin-top:22px' }, [el('b', { text: t('partsH') }), el('small', { text: closed ? t('partsClosed') : early ? t('partsEarly') : t('partsSub') })])].concat(tasks).concat(wishBox ? [wishBox] : []));
+    var rest = el('div', {}, [el('p', { class: 'onboard', style: 'margin-top:22px' }, [el('b', { text: closed ? t('partsHClosed') : t('partsH') }), closed && !me.parts.length ? null : el('small', { text: closed ? t('partsClosed') : early ? t('partsEarly') : t('partsSub') })])].concat(tasks).concat(wishBox ? [wishBox] : []));
     form.appendChild(rest);
 
     var send = el('button', { type: 'submit', class: 'btn', style: 'margin-top:14px', text: t('send') });
