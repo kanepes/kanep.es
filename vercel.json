@@ -3,7 +3,8 @@
   "installCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "functions": { "api/zsv.js": { "maxDuration": 60 } },
+  "functions": { "api/zsv.js": { "maxDuration": 60 }, "api/sofa-report.js": { "maxDuration": 60 } },
+  "crons": [{ "path": "/api/sofa-report", "schedule": "0 9 * * *" }],
   "rewrites": [
     { "source": "/apmeklejums", "destination": "/apmeklejums" },
     { "source": "/apmeklejums/print", "destination": "/print" },
