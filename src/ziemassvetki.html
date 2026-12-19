@@ -213,6 +213,24 @@
   .names button:hover, .names button:focus-visible { transform:rotate(0) translateY(-2px); outline:0; box-shadow:0 0 0 2px var(--accent), 0 8px 14px -8px rgba(0,0,0,.8); }
   .sure .hand { font-size:34px; line-height:1.05; display:block; margin:0 0 14px; }
 
+  /* Izloze DCCC */
+  .lot h3 { font-family:var(--bravo); font-weight:400; text-transform:uppercase; font-size:24px; letter-spacing:.03em; margin:0 0 12px; line-height:1; }
+  .lot .price { font-family:var(--hand); font-size:34px; line-height:1.05; color:var(--stamp); margin:0 0 10px; transform:rotate(-1.2deg); transform-origin:left; }
+  .narrow form { margin:0 0 16px; }
+  .lot dl { margin:14px 0 0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:6px 14px; border-top:1px solid var(--rule); padding-top:12px; font-size:15px; }
+  .lot dt { color:var(--ink-2); } .lot dd { margin:0; font-weight:600; }
+  .lot .slots { grid-template-columns:repeat(4, 1fr); }
+  .lot .btn { margin-top:16px; max-width:100%; }
+  .lot a.btn { text-decoration:none; }
+  .lot .sum { font-weight:600; margin:14px 0 0; }
+  .lot .bank { margin:14px 0 0; padding:10px 12px; border-radius:4px; background:rgba(255,255,255,.4); font:13px/1.6 var(--mono); overflow-wrap:anywhere; }
+  .lot .bank div { margin:0; }
+  .tix { display:flex; flex-wrap:wrap; gap:10px; margin:4px 0 14px; padding:0; list-style:none; }
+  .tix li { font:600 25px/1 var(--mono); color:var(--ink); background:var(--cream); padding:13px 18px 11px; min-width:64px; text-align:center; box-shadow:0 5px 10px -5px rgba(0,0,0,.5);
+    -webkit-mask:radial-gradient(circle 6px at 0 50%, #0000 97%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) 100% 0/51% 100% no-repeat;
+    mask:radial-gradient(circle 6px at 0 50%, #0000 97%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) 100% 0/51% 100% no-repeat; }
+  .tix li:nth-child(odd) { transform:rotate(-2deg); } .tix li:nth-child(3n) { transform:rotate(1.6deg); }
+
   footer { margin-top:26px; color:var(--dim); text-align:center; }
   [hidden] { display:none !important; }
 
@@ -308,6 +326,23 @@
       sKeep: 'Vārds ir saglabāts un vairs nemainīsies. Ja aploksne kādreiz nav redzama, dod ziņu Kasparam.',
       sAway: 'Tu atzīmēji, ka nenāksi. Tavs Ziemassvētku draugs dāvanu tik un tā gaidīs: iedod to līdzi kolēģim vai atstāj KKC birojā.',
       sWait: function (n) { return 'Pieteikties var līdz 9. decembrim, tad izlozēsim. Pagaidām pieteikušies: ' + n + '.'; },
+      lot: {
+        h: 'Izloze DCCC', tag: 'labdarība', title: 'Atbalstām kolēģus Dņipro',
+        p: 'Dņipro Laikmetīgās kultūras centrs (DCCC) ir mūsu kolēģi Trans Europe Halles tīklā. Viņu ēku nupat bombardēja. Ziemassvētku vakarā vācam viņiem ziedojumus ar izlozi.',
+        price: '10 € = 1 numurs', price2: 'Katri nākamie 10 € ir vēl viens numurs.',
+        prizes: 'Balvas', prizesV: 'Sarūsējis, KKC, Dāvja mākslas darbi un kaut kas ēdams no Austras', when: 'Izloze', whenV: 'Ap plkst. 21:00, pie mājas šamaņu rituāla', sofar: 'Kopā', sofarV: function (sum, n) { return sum + ' € · ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
+        pick: 'Cik ziedosi?', other: 'Cita summa', otherPh: 'vesels skaitlis, 10–300 €',
+        gives: function (a, n) { return a + ' € = ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
+        payA: function (a) { return 'Maksāt ' + a + ' €'; }, hintA: 'Maksā ar karti vai internetbankā. Nauda nonāk biedrības kontā, un pēc vakara visu kopā pārskaitām DCCC.',
+        b1: '1. Samaksā DCCC', linkB: 'Atvērt DCCC ziedojumu lapu', bankB: 'Vai pārskaiti:', copy: 'Kopēt rekvizītus',
+        b2: '2. Atzīmē, cik samaksāji', payB: function (a) { return 'Samaksāju ' + a + ' €'; }, hintB: 'Nauda iet tieši DCCC. Numurus iedodam uz godavārda.',
+        cash: 'Skaidru naudu var iedot pie galda ieejā.',
+        mine: function (n) { return n === 1 ? 'Tavs numurs' : 'Tavi numuri'; }, mineP: 'Paldies! Numurs būs burkā. Ja izlozes brīdī nebūsi blakus, balvu pataupīsim.',
+        closed: 'Numuri vairs netiek izsniegti, burka ir pilna. Uz tikšanos izlozē!',
+        failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā. Atver šo lapu pēc brīža, un numuri būs šeit.',
+        doorPaid: 'Paldies, maksājums saņemts! Numurus redzēsi savā ielūguma lapā: atver saiti no sava ielūguma.',
+        eAmount: 'Ieraksti veselu summu no 10 līdz 300 €.', eClosed: 'Numuri vairs netiek izsniegti.'
+      },
       doorH: 'Šis ir slēgts vakars', door: 'Ieeja ar personīgu ielūgumu. Ja tev tāds ir, atver saiti no sava ielūguma vēlreiz.',
       pickH: 'Čau, komanda!',
       pickIntro: 'Šis ir tavs ielūgums uz Kaņepes Ziemassvētkiem 22. decembrī. Šeit pasaki, vai būsi, un, ja gribi, piesakies gatavot vakariņas, stundu pastāvēt aiz bāra, uzstāties vai piedalīties slepenajā vecītī.',
@@ -377,6 +412,23 @@
       sKeep: 'The name is saved and will not change. If the envelope ever goes missing, tell Kaspars.',
       sAway: 'You said you are not coming. Your Christmas friend is still waiting for a gift: send it with a colleague or leave it at the KKC office.',
       sWait: function (n) { return 'Sign up by 9 December, then we draw. Signed up so far: ' + n + '.'; },
+      lot: {
+        h: 'Raffle for DCCC', tag: 'charity', title: 'For our colleagues in Dnipro',
+        p: 'The Dnipro Centre for Contemporary Culture (DCCC) are our colleagues in the Trans Europe Halles network. Their building has just been bombed. At the Christmas party we are raising money for them with a raffle.',
+        price: '€10 = 1 number', price2: 'Every further €10 is one more number.',
+        prizes: 'Prizes', prizesV: 'Sarūsējis, KKC, artworks by Dāvis and something to eat from Austra', when: 'The draw', whenV: 'Around 21:00, at the ritual of the house shamans', sofar: 'So far', sofarV: function (sum, n) { return '€' + sum + ' · ' + n + (n === 1 ? ' number' : ' numbers'); },
+        pick: 'How much will you give?', other: 'Another amount', otherPh: 'whole number, €10–300',
+        gives: function (a, n) { return '€' + a + ' = ' + n + (n === 1 ? ' number' : ' numbers'); },
+        payA: function (a) { return 'Pay €' + a; }, hintA: 'Pay by card or online bank. The money goes to our association\'s account, and after the party we send it all to DCCC.',
+        b1: '1. Pay DCCC', linkB: 'Open the DCCC donation page', bankB: 'Or make a transfer:', copy: 'Copy bank details',
+        b2: '2. Tell us how much you paid', payB: function (a) { return 'I paid €' + a; }, hintB: 'The money goes straight to DCCC. We take your word for it.',
+        cash: 'You can give cash at the table by the entrance.',
+        mine: function (n) { return n === 1 ? 'Your number' : 'Your numbers'; }, mineP: 'Thank you! Your number will be in the jar. If you are not around for the draw, we will keep your prize.',
+        closed: 'No more numbers, the jar is full. See you at the draw!',
+        failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. Open this page again in a moment and your numbers will be here.',
+        doorPaid: 'Thank you, we have received the payment! You will see your numbers on your invitation page: open the link from your invitation.',
+        eAmount: 'Enter a whole amount from €10 to €300.', eClosed: 'No more numbers are being given out.'
+      },
       doorH: 'This is a closed evening', door: 'Entry by personal invitation. If you have one, open the link from your invitation again.',
       pickH: 'Hi, team!',
       pickIntro: 'This is your invitation to Christmas at Kaņepe on 22 December. Tell us here whether you are coming and, if you like, sign up to cook dinner, work an hour behind the bar, perform, or join Secret Santa.',
@@ -396,7 +448,7 @@
   var lang = qs.get('lang') === 'en' || (!qs.get('lang') && store.get('zsv_lang') === 'en') ? 'en' : 'lv';
   var t = function (key) { return T[lang][key]; };
   var app = document.getElementById('app');
-  var S = { k: qs.get('k') || store.get('zsv_k') || '', team: qs.get('t') || '', data: null, editing: false, view: 'loading', err: '', fresh: false, dealt: false };
+  var S = { k: qs.get('k') || store.get('zsv_k') || '', team: qs.get('t') || '', data: null, editing: false, view: 'loading', err: '', fresh: false, dealt: false, paid: qs.get('payment_reference') || '', desk: qs.get('galds') || '', lotNote: '', lotRef: '' };
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -416,7 +468,7 @@
       .catch(function () { return { error: 'upstream' }; });
   }
   var errText = function (code) {
-    return { unknown: t('eUnknown'), not_open: t('eNotOpen'), slot_full: t('eSlot'), shift: t('eShift'), rsvp: t('eRsvp'), taken: t('eTaken') }[code] || t('eUp');
+    return { unknown: t('eUnknown'), not_open: t('eNotOpen'), slot_full: t('eSlot'), shift: t('eShift'), rsvp: t('eRsvp'), taken: t('eTaken'), amount: t('lot').eAmount, lottery_closed: t('lot').eClosed }[code] || t('eUp');
   };
 
   function chrome() {
@@ -703,6 +755,120 @@
     return zone(t('santaH'), t('kSanta'), [c]);
   }
 
+  // ---- Izloze DCCC: 10 € = a number. A: EveryPay, numbers after payment. B: straight to DCCC, "Samaksāju X €". ----
+  function ref() { return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+
+  function raffle(L) {
+    if (!L) return null;
+    var x = t('lot'), B = L.mode === 'B', kids = [];
+    if (L.mine.length) kids.push(card('yellow tape lot', [
+      el('h3', { text: x.mine(L.mine.length) }),
+      el('ul', { class: 'tix' }, L.mine.map(function (n) { return el('li', { text: String(n) }); })),
+      el('p', { text: x.mineP })
+    ], { style: '--r:.7deg', id: 'numuri' }));
+    kids.push(card('blue lot' + (L.mine.length ? '' : ' tape'), [
+      el('h3', { text: x.title }), el('p', { text: x.p }),
+      el('p', { class: 'price', text: x.price }), el('p', { text: x.price2 }),
+      el('dl', {}, [el('dt', { text: x.prizes }), el('dd', { text: x.prizesV }), el('dt', { text: x.when }), el('dd', { text: x.whenV })]
+        .concat(L.count ? [el('dt', { text: x.sofar }), el('dd', { text: x.sofarV(L.total, L.count) })] : []))
+    ], { style: '--r:-.6deg' }));
+    if (S.lotNote) kids.push(card('rose', [el('p', { text: x[S.lotNote] })]));
+    if (!L.open) { kids.push(card('lot', [el('p', { text: x.closed })])); return zone(x.h, x.tag, kids, 'lotzone'); }
+
+    if (B && L.dccc && (L.dccc.link || L.dccc.bank.length)) {
+      var seen = function () { api('POST', { k: S.k, lottery: 'click' }); };
+      var copy = el('button', { type: 'button', class: 'btn ghost small', text: x.copy, on: { click: function () {
+        seen(); if (navigator.clipboard) navigator.clipboard.writeText(L.dccc.bank.join('\n')).then(function () { copy.textContent = t('copied'); }, function () {});
+      } } });
+      kids.push(card('sage lot', [
+        el('h3', { text: x.b1 }),
+        L.dccc.link ? el('a', { class: 'btn', style: 'margin-top:0', href: L.dccc.link, target: '_blank', rel: 'noopener', text: x.linkB, on: { click: seen } }) : null,
+        L.dccc.bank.length ? el('p', { style: 'margin:14px 0 0', text: x.bankB }) : null,
+        L.dccc.bank.length ? el('div', { class: 'bank', style: 'margin-top:6px' }, L.dccc.bank.map(function (b) { return el('div', { text: b }); })) : null,
+        L.dccc.bank.length ? copy : null
+      ], { style: '--r:.5deg' }));
+    }
+
+    var form = el('form', { novalidate: true, id: 'lotform' }), grid = el('div', { class: 'slots' });
+    [10, 20, 30, 50].forEach(function (a, i) {
+      grid.appendChild(el('label', {}, [el('input', { type: 'radio', name: 'amount', value: a, checked: i === 0, on: { change: function () { other.value = ''; sync(); } } }), lang === 'lv' ? a + ' €' : '€' + a]));
+    });
+    var other = el('input', { type: 'text', name: 'other', inputmode: 'numeric', maxlength: '3', placeholder: x.otherPh, on: { input: function () {
+      var c = form.querySelector('input[name=amount]:checked');
+      if (other.value && c) c.checked = false;
+      if (!other.value && !c) form.querySelector('input[name=amount]').checked = true;
+      sync();
+    } } });
+    var sum = el('p', { class: 'sum' }), btn = el('button', { type: 'submit', class: 'btn' }), msg = el('p', { class: 'msg err', hidden: true });
+    function amount() {
+      var c = form.querySelector('input[name=amount]:checked'), v = other.value.trim() || (c ? c.value : '');
+      return /^\d+$/.test(v) && +v >= L.price && +v <= L.max ? +v : 0;
+    }
+    function sync() {
+      var a = amount();
+      sum.textContent = a ? x.gives(a, Math.floor(a / L.price)) : x.eAmount;
+      btn.textContent = B ? x.payB(a || '…') : x.payA(a || '…');
+      btn.disabled = !a; msg.hidden = true;
+      S.lotRef = ref(); // a new amount is a new payment; the same one sent twice gives numbers once
+    }
+    form.appendChild(card('lot', [
+      el('h3', { text: B ? x.b2 : x.pick }), grid,
+      el('label', { class: 'field' }, [el('span', { text: x.other }), other]),
+      sum, btn, msg,
+      el('p', { class: 'hint', style: 'margin-top:14px', text: (B ? x.hintB : x.hintA) + ' ' + x.cash })
+    ], { style: '--r:-.3deg' }));
+    sync();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = amount(); if (!a) return;
+      btn.disabled = true; msg.hidden = true;
+      api('POST', { k: S.k, lottery: B ? 'paid' : 'pay', amount: a, ref: S.lotRef, lang: lang }).then(function (j) {
+        if (j.pay) { location.href = j.pay; return; }
+        if (j.me) { S.data = j; S.lotNote = ''; render(); toRaffle(); return; }
+        btn.disabled = false; msg.textContent = errText(j.error); msg.hidden = false;
+      });
+    });
+    kids.push(form);
+    return zone(x.h, x.tag, kids, 'lotzone');
+  }
+  function toRaffle() { var z = document.querySelector('.lotzone'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+  // The table by the entrance (?galds=code), Latvian only: cash and numbers for a +1, whose number is it.
+  function table() {
+    var d = S.deskData, nameIn = el('input', { type: 'text', name: 'name', maxlength: '60', autocomplete: 'off' }), sumIn = el('input', { type: 'text', inputmode: 'numeric', maxlength: '3', value: '10' });
+    var self = el('input', { type: 'checkbox' }), msg = el('p', { class: 'msg err', hidden: true }), r = ref();
+    var btn = el('button', { type: 'submit', class: 'btn', style: 'margin-top:16px', text: 'Izsniegt numurus' });
+    var form = el('form', { novalidate: true }, [card('tape lot', [
+      el('h3', { text: 'Izsniegt numurus' }),
+      el('label', { class: 'field' }, [el('span', { text: 'Vārds, uzvārds' }), nameIn]),
+      el('label', { class: 'field' }, [el('span', { text: 'Summa, €' }), sumIn]),
+      d.mode === 'B' ? el('label', { class: 'opt' }, [self, el('span', { class: 'box', 'aria-hidden': 'true', text: '✓' }), el('span', { text: 'Samaksāts tieši DCCC (nav skaidra nauda)' })]) : null,
+      btn, msg
+    ])]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); btn.disabled = true;
+      api('POST', { desk: S.desk, action: 'sell', name: nameIn.value, amount: Number(sumIn.value), kind: self.checked ? 'self' : 'cash', ref: r }).then(function (j) {
+        if (j.desk) { S.deskData = j.desk; S.given = j.given; return render(); }
+        btn.disabled = false; msg.textContent = j.error === 'amount' ? 'Vajag vārdu un veselu summu no 10 līdz 300 €.' : errText(j.error); msg.hidden = false;
+      });
+    });
+    var noIn = el('input', { type: 'text', inputmode: 'numeric', maxlength: '4' }), hit = el('p', { class: 'price', hidden: true });
+    var find = el('form', { novalidate: true }, [card('sage lot', [
+      el('h3', { text: 'Kam ir šis numurs?' }), el('label', { class: 'field', style: 'margin-top:0' }, [el('span', { text: 'Izvilktais numurs' }), noIn]),
+      el('button', { type: 'submit', class: 'btn ghost', text: 'Atrast' }), hit
+    ])]);
+    find.addEventListener('submit', function (e) {
+      e.preventDefault();
+      api('POST', { desk: S.desk, action: 'find', no: Number(noIn.value) }).then(function (j) { hit.hidden = false; hit.style.marginTop = '14px'; hit.textContent = j.found ? j.found.no + ' — ' + j.found.name : j.error === 'no_ticket' ? 'Tāda numura nav' : errText(j.error); });
+    });
+    var g = S.given;
+    return zone('Izlozes galds', d.mode === 'A' ? 'caur biedrību' : 'tieši DCCC', [
+      g ? card('yellow tape lot', [el('h3', { text: g.name + ', ' + g.amount + ' €' }), el('ul', { class: 'tix' }, g.numbers.map(function (n) { return el('li', { text: String(n) }); })), el('p', { text: 'Uzraksti numurus uz lapiņas viesim un ieliec burkā tādus pašus.' })]) : null,
+      form, find,
+      card('blue lot', [el('dl', { style: 'margin:0;border:0;padding:0' }, [el('dt', { text: 'Kopā' }), el('dd', { text: d.total + ' €' }), el('dt', { text: 'Skaidrā naudā' }), el('dd', { text: d.cash + ' €' }), el('dt', { text: 'Izsniegti numuri' }), el('dd', { text: d.count + ', pēdējais ' + d.last })])])
+    ], 'narrow');
+  }
+
   function who(party, s) {
     var kids = [];
     if (party.who.length) {
@@ -726,13 +892,14 @@
     app.textContent = ''; app.className = '';
     if (S.view === 'door') return app.appendChild(door(S.err));
     if (S.view === 'picker') return app.appendChild(picker());
+    if (S.view === 'table') return app.appendChild(table());
     if (S.view !== 'main') return app.appendChild(el('section', { class: 'zone narrow' }, [card('tape', [el('p', { text: t('loading') })])]));
     var d = S.data, me = d.me;
     var a = el('div'), b = el('div');
     // After the draw the envelope goes first (Kaspars, 09.12). Guests never get a Santa card, so their order is unchanged.
     var envelope = santaCard(d.santa), drawn = !!(envelope && d.santa.state === 'drawn');
     (drawn ? [envelope, invite(me), programme(me)] : [invite(me), envelope, programme(me)]).forEach(function (n) { if (n) a.appendChild(n); });
-    [(me.answered && !S.editing) ? done(me) : coupon(me, d.party), who(d.party, d.santa)].forEach(function (n) { if (n) b.appendChild(n); });
+    [(me.answered && !S.editing) ? done(me) : coupon(me, d.party), raffle(d.lottery), who(d.party, d.santa)].forEach(function (n) { if (n) b.appendChild(n); });
     app.className = 'cols' + (S.dealt ? '' : ' deal');
     if (me.group === 'team' && !S.fresh) b.appendChild(el('p', { class: 'fine mylink' }, [el('span', { text: t('keepShort') })].concat(linkButtons('linkbtn mono'))));
     app.appendChild(a); app.appendChild(b);
@@ -749,9 +916,25 @@
       else if (S.team && !qs.get('k')) { S.k = ''; return start(); }
       else { S.view = 'door'; S.err = errText(j.error); }
       render();
+      if (j.me && (S.toLot || location.hash === '#izloze')) { S.toLot = false; toRaffle(); }
+    });
+  }
+  // Back from the bank: the server reads the payment from EveryPay and gives the numbers, then the page opens as usual.
+  function back() {
+    var r = S.paid; S.paid = ''; S.toLot = true;
+    api('POST', { paid: r }).then(function (j) {
+      if (location.search) history.replaceState(null, '', location.pathname);
+      S.lotNote = j.payment === 'settled' ? '' : j.payment === 'failed' ? 'failed' : 'pending';
+      if (!S.k) { S.view = 'door'; S.err = t('lot')[S.lotNote || 'doorPaid']; return render(); }
+      load();
     });
   }
   function start() {
+    if (S.desk) return api('POST', { desk: S.desk, action: 'state' }).then(function (j) {
+      if (j.desk) { S.deskData = j.desk; S.view = 'table'; } else { S.view = 'door'; S.err = errText(j.error); }
+      render();
+    });
+    if (S.paid) return back();
     if (S.k) return load();
     if (S.team) return api('GET', { t: S.team }).then(function (j) {
       if (j.team) { S.teamList = j.team; S.view = 'picker'; } else { S.view = 'door'; S.err = errText(j.error); }

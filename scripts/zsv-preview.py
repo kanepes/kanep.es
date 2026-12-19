@@ -2,12 +2,15 @@
 """Builds a self-contained design preview of src/ziemassvetki.html for review as a claude.ai Artifact.
 
 The preview is the real page with an in-page stand-in for /api/zsv (made-up people, nothing is saved) and a small
-bar on top for switching between views. Usage: python3 scripts/zsv-preview.py <output.html>
+bar on top for switching between views. Usage: python3 scripts/zsv-preview.py <output.html> [izloze]
+With "izloze": the copy for reviewing the DCCC raffle, opens on it (variants A and B).
 """
 import base64, re, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / 'src' / 'ziemassvetki.html').read_text(encoding='utf-8')
+LOT = len(sys.argv) > 2 and sys.argv[2] == 'izloze'
+photo = 'data:image/jpeg;base64,' + base64.b64encode((root / 'public' / 'assets' / 'zsv-sniegaviri.jpg').read_bytes()).decode()
 font = base64.b64encode((root / 'public' / 'assets' / 'fonts' / 'BravoRG.woff2').read_bytes()).decode()
 
 def once(text, old, new):
@@ -44,7 +47,7 @@ review = """
   <div class="review" role="region" aria-label="Maketa skati">
     <p><b>Makets komentēšanai.</b> Cilvēki ir izdomāti, un nekas netiek saglabāts. Pārslēdz skatus, izmēģini talonu un atstāj komentāru pie vietas, kas jāmaina.</p>
     <div class="scenes">
-      <button type="button" class="mono" id="sc-team" data-scene="team">Komanda</button>
+LOTBTNS      <button type="button" class="mono" id="sc-team" data-scene="team">Komanda</button>
       <button type="button" class="mono" id="sc-guest" data-scene="guest">Viesis</button>
       <button type="button" class="mono" id="sc-done" data-scene="done">Pēc atbildes</button>
       <button type="button" class="mono" id="sc-pick" data-scene="pick">Vārda izvēle</button>
@@ -54,13 +57,23 @@ review = """
     </div>
   </div>
 """
+lot_buttons = '''      <button type="button" class="mono" id="sc-lota" data-scene="lota">Izloze A: caur biedrību</button>
+      <button type="button" class="mono" id="sc-lotb" data-scene="lotb">Izloze B: tieši DCCC</button>
+      <button type="button" class="mono" id="sc-lotdone" data-scene="lotdone">Ar numuriem</button>
+      <button type="button" class="mono" id="sc-lotend" data-scene="lotend">Burka pilna</button>
+      <button type="button" class="mono" id="sc-desk" data-scene="desk">Galds ieejā</button>
+'''
+review = review.replace('LOTBTNS', lot_buttons if LOT else '')
+if LOT:
+    review = re.sub(r'<p><b>.*?</p>', '<p><b>Izlozes makets.</b> Cilvēki, summas un rekvizīti ir izdomāti, un nekas netiek saglabāts vai apmaksāts. Pārslēdz A un B, izvēlies summu un spied pogu. Balvas vēl jāapstiprina.</p>', review, flags=re.S)
+    review = re.sub(r'\n      <button[^\n]*data-scene="(team|guest|done|pick|santa|late|wait)"[^\n]*', '', review)
 body = once(body, '<div class="wrap">', '<div class="wrap">' + review)
 body = once(body, '<button type="button" class="mono" data-lang="lv"', '<button type="button" class="mono" id="lang-lv" data-lang="lv"')
 body = once(body, '<button type="button" class="mono" data-lang="en"', '<button type="button" class="mono" id="lang-en" data-lang="en"')
 
 # --- script: replace the network with made-up data ---
 mock = r"""
-  var SLOTS = ['19:00', '20:00', '21:00', '22:00', '23:00', '00:00'], CAP = 2, DB = [];
+  var SLOTS = ['19:00', '20:00', '21:00', '22:00', '23:00', '00:00'], CAP = 2, DB = [], LOT = null;
   function seed() {
     var mk = function (i, name, group, x) {
       var r = { id: 'mock-' + i, name: name, call: name.split(' ')[0], group: group, rsvp: null, plus: '', parts: [], shift: null, act: '', santa: false, inDraw: false, wish: '', note: '', show: false, claimed: false, answered: false };
@@ -95,10 +108,21 @@ mock = r"""
       me: { call: me.call, group: me.group, rsvp: me.rsvp, plus: me.plus, parts: me.parts, shift: me.shift, act: me.act, santa: me.santa, wish: me.wish, note: me.note, show: me.answered ? me.show : true, answered: me.answered, plusAllowed: true },
       party: { yes: going.length + going.filter(function (r) { return r.plus; }).length, maybe: DB.filter(function (r) { return r.rsvp === 'maybe'; }).length,
         who: going.filter(function (r) { return r.show; }).map(function (r) { return { n: r.call, g: r.group }; }), bar: bar, cap: CAP, acts: count('act'), cooks: count('cook') },
-      santa: santa, slots: SLOTS
+      santa: santa, slots: SLOTS,
+      lottery: LOT && { mode: LOT.mode, open: LOT.open, price: 10, max: 300, mine: LOT.mine, total: LOT.total, count: LOT.count,
+        dccc: { link: 'https://example.org/', bank: ['Saņēmējs: (precizē DCCC)', 'IBAN: UA00 0000 0000 0000', 'SWIFT: XXXXXXXX'] } }
     };
   }
+  function give(a) { var out = []; for (var i = 0; i < Math.floor(a / 10); i++) out.push(++LOT.count); LOT.total += a; return out; }
   function route(method, b) {
+    if (b.desk) {
+      if (b.action === 'find') return b.no >= 1 && b.no <= LOT.count ? { found: { no: b.no, name: ['Anna Paraugs', 'Jānis Piemērs', 'Marta Viešņa'][b.no % 3] } } : { error: 'no_ticket' };
+      var given = null;
+      if (b.action === 'sell') { if (!b.name || !(b.amount >= 10 && b.amount <= 300)) return { error: 'amount' }; given = { name: b.name, amount: b.amount, numbers: give(b.amount) }; if (b.kind === 'cash') LOT.cash += b.amount; }
+      return { desk: { mode: LOT.mode, total: LOT.total, count: LOT.count, cash: LOT.cash, last: LOT.count }, given: given };
+    }
+    if (b.lottery === 'click') return {};
+    if (b.lottery) { LOT.mine = LOT.mine.concat(give(b.amount)); return viewOf(DB.filter(function (r) { return r.id === b.k; })[0]); } // A: as if the guest had just come back from the bank
     var find = function (id) { return DB.filter(function (r) { return r.id === id; })[0]; };
     if (method === 'GET' && b.t) return { team: DB.filter(function (r) { return r.group === 'team' && !r.claimed; }).map(function (r) { return { p: r.id, n: r.name }; }) };
     if (method === 'GET') { var who = find(b.k); return who ? viewOf(who) : { error: 'unknown' }; }
@@ -121,32 +145,39 @@ js = re.sub(r"  function api\(method, body\) \{.*?\n  \}\n", lambda m: mock, js,
 assert 'function route(' in js
 js = once(js, "var qs = new URLSearchParams(location.search);", "var qs = new URLSearchParams('');")
 js = once(js, "store.get('zsv_k') || ''", "''")
-js, n = re.subn(r"history\.replaceState\(.*?\)\); ", "", js, count=1)
+js = once(js, "src: '/assets/zsv-sniegaviri.jpg'", "src: '%s'" % photo)
+js = once(js, "location.hash === '#izloze'", "false")
+js, n = re.subn(r"history\.replaceState\(null, '', location\.pathname \+ .*?\)\); ", "", js, count=1)
 assert n == 1
 js = once(js, "var link = location.origin + location.pathname + '?k=' + S.k;", "var link = 'https://kanep.es/zsv?k=a1b2c3d4e5f6a7';")
 scenes = r"""
-  var SCENES = { team: 'mock-4', guest: 'mock-7', done: 'mock-2', pick: '', santa: 'mock-1', late: 'mock-4', wait: 'mock-8' };
+  var SCENES = { team: 'mock-4', guest: 'mock-7', done: 'mock-2', pick: '', santa: 'mock-1', late: 'mock-4', wait: 'mock-8', lota: 'mock-2', lotb: 'mock-2', lotdone: 'mock-2', lotend: 'mock-2', desk: '' };
   function scene(name) {
     DB = seed();
     if (name === 'santa' || name === 'late' || name === 'wait') DB.forEach(function (r) { if (r.group === 'team' && r.santa) r.inDraw = true; });
     // Rasa changed her mind after the draw and waits for a pair; in "late", Pēteris joining pairs them.
     if (name === 'late' || name === 'wait') DB.forEach(function (r) { if (r.id === 'mock-8') { r.rsvp = 'yes'; r.santa = true; r.answered = true; r.claimed = true; } });
+    LOT = /^lot|desk/.test(name) ? { mode: name === 'lota' ? 'A' : 'B', open: name !== 'lotend', mine: name === 'lotdone' || name === 'lotend' ? [12, 13, 31] : [], total: 470, count: 47, cash: 60 } : null;
+    S.desk = name === 'desk' ? 'galds' : ''; S.given = null; S.lotNote = ''; S.toLot = !!LOT;
     S.k = SCENES[name]; S.team = name === 'pick' ? 'komanda' : ''; S.fresh = false; S.editing = false; S.err = ''; S.dealt = false; S.view = 'loading';
     document.querySelectorAll('.scenes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-scene') === name)); });
     start();
   }
   document.querySelectorAll('.scenes button').forEach(function (b) { b.addEventListener('click', function () { scene(b.getAttribute('data-scene')); }); });
   chrome();
-  scene('team');
+  scene(START);
 })();
 """
-js = once(js, "  chrome();\n  start();\n})();\n", scenes)
+js = once(js, "  chrome();\n  start();\n})();\n", scenes.replace('START', "'lota'" if LOT else "'team'"))
 
-out = """<title>Ziemassvētku ielūguma makets</title>
+head = '<title>Izloze DCCC — ielūguma lapas makets</title>\n<meta name="claude:search" content="Makets izlozes sadaļai Ziemassvētku ielūguma lapā: 10 eiro ir viens numurs, divi naudas ceļa varianti, numuri viesim un galda skats ieejā. Skatus pārslēdz ar pogām augšā. Tumšs ziņojumu dēlis ar papīra kartītēm; dati izdomāti.">' if LOT else '<title>Ziemassvētku ielūguma makets</title>'
+out = """<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+%s
 <meta name="claude:viewport-fit-sides" content="cover">
 %s
-<style>%s</style>
-%s<script>%s</script>
-""" % (fonts_link.replace('<link href', '<link rel="stylesheet" href').replace(' rel="stylesheet">', '>'), style, body, js)
+<style>%s</style></head><body>
+%s<script>%s</script></body></html>
+""" % (head, fonts_link.replace('<link href', '<link rel="stylesheet" href').replace(' rel="stylesheet">', '>'), style, body, js)
 pathlib.Path(sys.argv[1]).write_text(out, encoding='utf-8')
 print('wrote', sys.argv[1], len(out), 'bytes')

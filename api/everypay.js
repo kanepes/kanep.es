@@ -6,7 +6,8 @@
  * Env: EVERYPAY_API_USERNAME, EVERYPAY_API_SECRET, DONATIONS_NOTION_TOKEN
  */
 const { IDS, notion, rigaDay } = require('../lib/donations');
-const EVERYPAY = 'https://pay.every-pay.eu/api/v4';
+const everypay = require('../lib/everypay');
+const zsv = require('../lib/zsv');
 const CAUSES = { eixidnui8j: 'Sofa Sessions', 'SOFA SESSIONS': 'Sofa Sessions', sekfpgc2sf: 'Biedrība vispārēji' }; // LinkPay tokens
 const STATUS = {
   settled: 'Veiksmīgs', failed: 'Atcelts', abandoned: 'Atcelts', voided: 'Atcelts',
@@ -23,22 +24,17 @@ function reference(req) {
   return typeof ref === 'string' && /^[A-Za-z0-9_-]{20,128}$/.test(ref) ? ref : null;
 }
 
-/** The only EveryPay-specific part. Swedbank replaces EveryPay with Swedbank Pay during 2027: then rewrite this function. */
+/** EveryPay's answer in our words. Swedbank replaces EveryPay with Swedbank Pay during 2027: then this and lib/everypay.js change. */
 async function readPayment(ref) {
-  const { EVERYPAY_API_USERNAME: user, EVERYPAY_API_SECRET: secret } = process.env;
-  const res = await fetch(`${EVERYPAY}/payments/${ref}?api_username=${encodeURIComponent(user)}`, {
-    headers: { Authorization: 'Basic ' + Buffer.from(`${user}:${secret}`).toString('base64') },
-    signal: AbortSignal.timeout(8000),
-  });
-  if ([400, 404, 422].includes(res.status)) return null; // no such payment
-  if (!res.ok) throw new Error(`EveryPay ${res.status}`);
-  const p = await res.json();
+  const p = await everypay.fetchPayment(ref);
+  if (!p) return null; // no such payment
   const token = String(p.order_reference || '').split('/')[0];
   return {
     ref,
     amount: Number(p.initial_amount),
     at: p.transaction_time || p.payment_created_at,
-    cause: CAUSES[token] || 'Cits projekts',
+    lottery: /^DCCC-/.test(token),
+    cause: /^DCCC-/.test(token) ? 'DCCC izloze' : CAUSES[token] || 'Cits projekts',
     status: STATUS[p.payment_state] || 'Gaida',
     method: p.ob_details ? 'Bankas pārskaitījums' : WALLETS[p.cc_details && p.cc_details.wallet_source] || (p.cc_details ? 'Visa/Mastercard' : null),
   };
@@ -66,6 +62,10 @@ module.exports = async (req, res) => {
   try {
     const payment = await readPayment(ref);
     if (!payment) return res.status(404).json({ error: 'unknown_payment' });
+    if (payment.lottery && payment.status === 'Veiksmīgs') { // numbers for those who never came back from the bank
+      const out = await zsv.paid(ref);
+      if (out.error) console.error('everypay lottery', out.error);
+    }
     await save(payment);
     return res.status(200).json({ ok: true });
   } catch (e) {

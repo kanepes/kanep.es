@@ -9,7 +9,7 @@ function flooded(ip) {
   recent.push(now);
   buckets.set(ip, recent);
   if (buckets.size > 5000) buckets.clear();
-  return recent.length > 40;
+  return recent.length > 200; // on the night everyone shares the house wifi, so one address
 }
 
 function send(res, out) {
@@ -33,6 +33,9 @@ module.exports = async (req, res) => {
       if (typeof body === 'string') { try { body = JSON.parse(body || '{}'); } catch { body = null; } }
       if (!body || typeof body !== 'object' || JSON.stringify(body).length > 4000) return res.status(400).json({ error: 'body' });
       if (body.admin) return send(res, await zsv.admin(body));
+      if (body.desk) return send(res, await zsv.desk(body));
+      if (body.paid) return send(res, await zsv.paid(String(body.paid)));
+      if (body.k && body.lottery) return send(res, await zsv.play(body));
       if (body.t && body.pick) return send(res, await zsv.claim(String(body.t), String(body.pick)));
       if (body.k) return send(res, await zsv.answer(body));
       return res.status(400).json({ error: 'missing' });

@@ -117,6 +117,21 @@ job cards you take). Handwriting font is Caveat Brush: plain Caveat puts the mac
 - **Local preview without Notion:** `npm run build && ZSV_STORE=mock PORT=3939 node scripts/dev-server.js` →
   `http://127.0.0.1:3939/zsv?t=komanda` (team picker); admin key `admin`.
 
+### Izloze DCCC (22.12.2026) — `lib/lottery.js`, off until `ZSV_LOTTERY` is set
+
+10 € = one number, every further 10 € = one more. Section "Izloze DCCC" on the invitation page, table view `?galds=<code>` for staff
+(cash, numbers for a +1, whose number was drawn). `ZSV_LOTTERY=A`: EveryPay into the association's account, numbers appear after a
+payment that EveryPay confirms. `ZSV_LOTTERY=B`: DCCC's link / bank details, then "Samaksāju X €" on the guest's word.
+
+- **Notion tickets DB** (must sit under the party event page, so the ZSV integration reaches it): `Vārds` title, `Numurs` ID (unique_id),
+  `Summa` number, `Veids` select, `Maksājums` text, `Viesis` relation to the guest list. One row = one number. Wrong entry: delete the row.
+- **Guest list, B only:** date column `DCCC saite atvērta` = opened the link or copied the bank details.
+- **Env:** `ZSV_LOTTERY`, `ZSV_TICKETS_DB`, `ZSV_DESK_CODE` (long), optional `ZSV_LOTTERY_UNTIL` (default 22.12. 20:45);
+  B: `ZSV_DCCC_LINK`, `ZSV_DCCC_BANK` (lines separated by `|`); A: `EVERYPAY_API_USERNAME`, `EVERYPAY_API_SECRET`, optional `EVERYPAY_ACCOUNT`.
+  A also wants the EveryPay callback on, for guests who close the bank page before coming back.
+- **Try it:** `ZSV_STORE=mock ZSV_LOTTERY=B PORT=3939 node scripts/dev-server.js`, table view `/zsv?galds=galds`.
+- **Review copy:** `python3 scripts/zsv-preview.py <out.html> izloze`. Link to the section in an email: personal link + `#izloze`.
+
 ## Ziedojumi — `api/everypay.js`, `api/sofa-report.js` (added 2026-12-17)
 
 - `api/everypay.js`: EveryPay calls `https://kanep.es/api/everypay` after each donation attempt; the function reads the payment back
