@@ -126,9 +126,11 @@ payment that EveryPay confirms. `ZSV_LOTTERY=B`: DCCC's link / bank details, the
 - **Notion tickets DB** (must sit under the party event page, so the ZSV integration reaches it): `Vārds` title, `Numurs` ID (unique_id),
   `Summa` number, `Veids` select, `Maksājums` text, `Viesis` relation to the guest list. One row = one number. Wrong entry: delete the row.
 - **Guest list, B only:** date column `DCCC saite atvērta` = opened the link or copied the bank details.
-- **Env:** `ZSV_LOTTERY`, `ZSV_TICKETS_DB`, `ZSV_DESK_CODE` (long), optional `ZSV_LOTTERY_UNTIL` (default 22.12. 20:45);
+- **Env:** `ZSV_LOTTERY`, `ZSV_TICKETS_DB`, `ZSV_DESK_CODE` (long), optional `ZSV_LOTTERY_UNTIL` (default 22.12. 20:25; the draw is at 20:30), `ZSV_LOTTERY_ONLY` (guest row IDs that see it during a test);
   B: `ZSV_DCCC_LINK`, `ZSV_DCCC_BANK` (lines separated by `|`); A: `EVERYPAY_API_USERNAME`, `EVERYPAY_API_SECRET`, optional `EVERYPAY_ACCOUNT`.
-  A also wants the EveryPay callback on, for guests who close the bank page before coming back.
+  A guest who closes the bank page before coming back still gets numbers: the payment reference is kept in the guest list column
+  `DCCC maksājumi` and read back when they reopen their page, when the table view opens, or by admin action `lotsync`.
+- **Email:** admin action `lotmail` = text (Notion "Ielūguma teksti", section 11) + everyone with RSVP yes; sent by `docs/zsv-dccc.gs`.
 - **Try it:** `ZSV_STORE=mock ZSV_LOTTERY=B PORT=3939 node scripts/dev-server.js`, table view `/zsv?galds=galds`.
 - **Review copy:** `python3 scripts/zsv-preview.py <out.html> izloze`. Link to the section in an email: personal link + `#izloze`.
 

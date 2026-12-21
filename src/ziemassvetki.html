@@ -225,6 +225,12 @@
   .lot .sum { font-weight:600; margin:14px 0 0; }
   .lot .bank { margin:14px 0 0; padding:10px 12px; border-radius:4px; background:rgba(255,255,255,.4); font:13px/1.6 var(--mono); overflow-wrap:anywhere; }
   .lot .bank div { margin:0; }
+  .lotcols > div:first-child { margin:0 0 16px; }
+  .give .slots { margin-top:0; } .give .price { margin:0 0 12px; }
+  .give .btn[type=submit] { width:100%; margin-top:12px; }
+  .field.inline { display:flex; align-items:center; gap:12px; margin:10px 0 0; } .field.inline span { flex:none; margin:0; } .field.inline input { flex:1; min-width:0; margin:0; }
+  .only { border-top:1px solid var(--rule); margin-top:14px; padding-top:12px; } .lot .only .btn { width:100%; margin:0; text-align:center; font-size:15.5px; line-height:1.25; letter-spacing:.03em; padding:13px 8px 10px; } .only .hint { margin:8px 0 0; }
+  .story .links { display:flex; flex-direction:column; gap:8px; } .story .links a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
   .tix { display:flex; flex-wrap:wrap; gap:10px; margin:4px 0 14px; padding:0; list-style:none; }
   .tix li { font:600 25px/1 var(--mono); color:var(--ink); background:var(--cream); padding:13px 18px 11px; min-width:64px; text-align:center; box-shadow:0 5px 10px -5px rgba(0,0,0,.5);
     -webkit-mask:radial-gradient(circle 6px at 0 50%, #0000 97%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) 100% 0/51% 100% no-repeat;
@@ -240,6 +246,7 @@
     .zone { padding:14px 18px 26px; }
     .narrow { max-width:600px; margin-left:auto; margin-right:auto; }
     .invite .jump { display:none; }
+    .lotzone { grid-column:1 / -1; } .lotcols { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px 32px; align-items:start; }
   }
 </style>
 </head>
@@ -327,13 +334,14 @@
       sAway: 'Tu atzīmēji, ka nenāksi. Tavs Ziemassvētku draugs dāvanu tik un tā gaidīs: iedod to līdzi kolēģim vai atstāj KKC birojā.',
       sWait: function (n) { return 'Pieteikties var līdz 9. decembrim, tad izlozēsim. Pagaidām pieteikušies: ' + n + '.'; },
       lot: {
-        h: 'Izloze DCCC', tag: 'labdarība', title: 'Atbalstām kolēģus Dņipro',
-        p: 'Dņipro Laikmetīgās kultūras centrs (DCCC) ir mūsu kolēģi Trans Europe Halles tīklā. Viņu ēku nupat bombardēja. Ziemassvētku vakarā vācam viņiem ziedojumus ar izlozi.',
-        price: '10 € = 1 numurs', price2: 'Katri nākamie 10 € ir vēl viens numurs.',
-        prizes: 'Balvas', prizesV: 'Sarūsējis, KKC, Dāvja mākslas darbi un kaut kas ēdams no Austras', when: 'Izloze', whenV: 'Ap plkst. 21:00, pie mājas šamaņu rituāla', sofar: 'Kopā', sofarV: function (sum, n) { return sum + ' € · ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
-        pick: 'Cik ziedosi?', other: 'Cita summa', otherPh: 'vesels skaitlis, 10–300 €',
+        h: 'Labdarības loterija', tag: 'līdz 22.12. 20:25', title: 'Ziedojums DCCC atbalstam',
+        lead: 'Vācam auto remontam Ukrainas 128. brigādei, kurā dien Dņipro kultūras cilvēki.',
+        story: 'Kāpēc to darām', p: ['Pēc nesenā Krievijas uzbrukuma Dņipro pilsētai Ukrainā, kurā cieta arī Dņipro Laikmetīgās kultūras centrs (DCCC), mēs rīkojam Ziemassvētku labdarības loteriju. Tā veltīta ziedojumu vākšanai, ko uzsākuši mūsu draugi un kolēģi no DCCC.', 'Lai gan bojāta ir viņu pašu kultūras telpa, komanda izvēlējusies atbalstīt steidzamāku mērķi: automašīnu remontu Ukrainas 128. brigādei “Dyke Pole” (Mežonīgais lauks), kurā šobrīd dien vairāki Dņipro kultūras un elektroniskās mūzikas kopienas cilvēki.', 'Mūsu labdarības loterijas ieņēmumi papildinās šo vākumu kā solidaritātes žests mūsu ukraiņu kolēģiem un kopienām, ko skāris Krievijas karš.'],
+        price: '10 € = 1 numurs', only: 'Nevēlos piedalīties loterijā, bet noziedot', onlyEnd: 'Noziedot tieši DCCC', onlyP: 'Atvērsies DCCC krājkonts, nauda iet tieši viņiem.', post: 'DCCC ieraksts par ziedojumu vākšanu', jar: 'DCCC krājkonts',
+        prizes: 'Balvas', prizesV: 'No Rūsas, Austras un KKC', when: 'Izloze', whenV: '22. decembrī plkst. 20:30', sofar: 'Kopā', sofarV: function (sum, n) { return sum + ' € · ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
+        pick: 'Cik ziedosi?', other: 'Cita summa', otherPh: '10–300 €',
         gives: function (a, n) { return a + ' € = ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
-        payA: function (a) { return 'Maksāt ' + a + ' €'; }, hintA: 'Maksā ar karti vai internetbankā. Nauda nonāk biedrības kontā, un pēc vakara visu kopā pārskaitām DCCC.',
+        payA: function (a, n) { return 'Ziedot ' + a + ' €' + (n ? ' · ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri') : ''); }, hintA: 'Maksā ar karti vai internetbankā. Nauda nonāk biedrības kontā, un pēc vakara visu kopā, atskaitot bankas komisiju, pārskaitām DCCC vākumam.',
         b1: '1. Samaksā DCCC', linkB: 'Atvērt DCCC ziedojumu lapu', bankB: 'Vai pārskaiti:', copy: 'Kopēt rekvizītus',
         b2: '2. Atzīmē, cik samaksāji', payB: function (a) { return 'Samaksāju ' + a + ' €'; }, hintB: 'Nauda iet tieši DCCC. Numurus iedodam uz godavārda.',
         cash: 'Skaidru naudu var iedot pie galda ieejā.',
@@ -413,13 +421,14 @@
       sAway: 'You said you are not coming. Your Christmas friend is still waiting for a gift: send it with a colleague or leave it at the KKC office.',
       sWait: function (n) { return 'Sign up by 9 December, then we draw. Signed up so far: ' + n + '.'; },
       lot: {
-        h: 'Raffle for DCCC', tag: 'charity', title: 'For our colleagues in Dnipro',
-        p: 'The Dnipro Centre for Contemporary Culture (DCCC) are our colleagues in the Trans Europe Halles network. Their building has just been bombed. At the Christmas party we are raising money for them with a raffle.',
-        price: '€10 = 1 number', price2: 'Every further €10 is one more number.',
-        prizes: 'Prizes', prizesV: 'Sarūsējis, KKC, artworks by Dāvis and something to eat from Austra', when: 'The draw', whenV: 'Around 21:00, at the ritual of the house shamans', sofar: 'So far', sofarV: function (sum, n) { return '€' + sum + ' · ' + n + (n === 1 ? ' number' : ' numbers'); },
-        pick: 'How much will you give?', other: 'Another amount', otherPh: 'whole number, €10–300',
+        h: 'Charity lottery', tag: 'until 22 Dec, 20:25', title: 'Donation in support of DCCC',
+        lead: 'We are raising money to repair vehicles for Ukraine’s 128th Brigade, where people from Dnipro’s cultural community serve.',
+        story: 'Why we are doing this', p: ['Following Russia’s recent attack on city of Dnipro in Ukraine, which also damaged the Dnipro Center for Contemporary Culture (DCCC), we are launching the Christmas charity lottery dedicated to a fundraiser launched by our friends and colleagues at DCCC.', 'Despite the damage to their own cultural space, the team has chosen to direct support towards a more urgent cause: repairing vehicles for Ukraine’s 128th Brigade “Dyke Pole” (Wild Field), where several members of Dnipro’s cultural and electronic music community are currently serving.', 'The proceeds from our charity lottery will contribute to this fundraiser as a gesture of solidarity with our Ukrainian colleagues and the communities affected by Russia’s ongoing war.'],
+        price: '€10 = 1 number', only: 'I don’t want to join the lottery, just donate', onlyEnd: 'Donate straight to DCCC', onlyP: 'Opens the DCCC fundraiser. The money goes straight to them.', post: 'DCCC post about the fundraiser', jar: 'DCCC fundraiser',
+        prizes: 'Prizes', prizesV: 'From Rūsa, Austra and KKC', when: 'The draw', whenV: '22 December at 20:30', sofar: 'So far', sofarV: function (sum, n) { return '€' + sum + ' · ' + n + (n === 1 ? ' number' : ' numbers'); },
+        pick: 'How much will you give?', other: 'Another amount', otherPh: '€10–300',
         gives: function (a, n) { return '€' + a + ' = ' + n + (n === 1 ? ' number' : ' numbers'); },
-        payA: function (a) { return 'Pay €' + a; }, hintA: 'Pay by card or online bank. The money goes to our association\'s account, and after the party we send it all to DCCC.',
+        payA: function (a, n) { return 'Donate €' + a + (n ? ' · ' + n + (n === 1 ? ' number' : ' numbers') : ''); }, hintA: 'Pay by card or online bank. The money goes to our association\'s account, and after the party we send it all, minus bank fees, to the DCCC fundraiser.',
         b1: '1. Pay DCCC', linkB: 'Open the DCCC donation page', bankB: 'Or make a transfer:', copy: 'Copy bank details',
         b2: '2. Tell us how much you paid', payB: function (a) { return 'I paid €' + a; }, hintB: 'The money goes straight to DCCC. We take your word for it.',
         cash: 'You can give cash at the table by the entrance.',
@@ -758,22 +767,28 @@
   // ---- Izloze DCCC: 10 € = a number. A: EveryPay, numbers after payment. B: straight to DCCC, "Samaksāju X €". ----
   function ref() { return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 
+  var JAR = 'https://send.monobank.ua/jar/AEwiwdL3CH', POST = 'https://www.instagram.com/p/DhIrFzqiJEf/';
   function raffle(L) {
     if (!L) return null;
     var x = t('lot'), B = L.mode === 'B', kids = [];
+    var out = function (href, text, cls) { return el('a', { class: cls || '', href: href, target: '_blank', rel: 'noopener', text: text }); };
+    var only = function () { return el('div', { class: 'only' }, [out(JAR, L.open ? x.only : x.onlyEnd, 'btn ghost'), el('p', { class: 'hint', text: x.onlyP })]); };
+    var whole = function () {
+      return zone(x.h, x.tag, [el('div', { class: 'lotcols' }, [el('div', {}, kids), card('blue lot story', [
+        el('h3', { text: x.story })].concat(x.p.map(function (p) { return el('p', { text: p }); }), [
+        el('p', { class: 'links' }, [out(JAR, x.jar), out(POST, x.post)]),
+        el('dl', {}, [el('dt', { text: x.prizes }), el('dd', { text: x.prizesV }), el('dt', { text: x.when }), el('dd', { text: x.whenV })]
+          .concat(L.count ? [el('dt', { text: x.sofar }), el('dd', { text: x.sofarV(L.total, L.count) })] : [])),
+        L.open ? el('p', { class: 'hint', style: 'margin-top:14px', text: (B ? x.hintB : x.hintA) + ' ' + x.cash }) : null
+      ]), { style: '--r:.4deg' })])], 'lotzone');
+    };
+    if (S.lotNote) kids.push(card('rose', [el('p', { text: x[S.lotNote] })]));
     if (L.mine.length) kids.push(card('yellow tape lot', [
       el('h3', { text: x.mine(L.mine.length) }),
       el('ul', { class: 'tix' }, L.mine.map(function (n) { return el('li', { text: String(n) }); })),
       el('p', { text: x.mineP })
     ], { style: '--r:.7deg', id: 'numuri' }));
-    kids.push(card('blue lot' + (L.mine.length ? '' : ' tape'), [
-      el('h3', { text: x.title }), el('p', { text: x.p }),
-      el('p', { class: 'price', text: x.price }), el('p', { text: x.price2 }),
-      el('dl', {}, [el('dt', { text: x.prizes }), el('dd', { text: x.prizesV }), el('dt', { text: x.when }), el('dd', { text: x.whenV })]
-        .concat(L.count ? [el('dt', { text: x.sofar }), el('dd', { text: x.sofarV(L.total, L.count) })] : []))
-    ], { style: '--r:-.6deg' }));
-    if (S.lotNote) kids.push(card('rose', [el('p', { text: x[S.lotNote] })]));
-    if (!L.open) { kids.push(card('lot', [el('p', { text: x.closed })])); return zone(x.h, x.tag, kids, 'lotzone'); }
+    if (!L.open) { kids.push(card('lot', [el('h3', { text: x.title }), el('p', { text: x.closed }), only()])); return whole(); }
 
     if (B && L.dccc && (L.dccc.link || L.dccc.bank.length)) {
       var seen = function () { api('POST', { k: S.k, lottery: 'click' }); };
@@ -806,16 +821,17 @@
     }
     function sync() {
       var a = amount();
-      sum.textContent = a ? x.gives(a, Math.floor(a / L.price)) : x.eAmount;
-      btn.textContent = B ? x.payB(a || '…') : x.payA(a || '…');
+      sum.textContent = a ? (B ? x.gives(a, Math.floor(a / L.price)) : '') : x.eAmount;
+      sum.hidden = !sum.textContent;
+      btn.textContent = B ? x.payB(a || '…') : x.payA(a || '…', a ? Math.floor(a / L.price) : 0);
       btn.disabled = !a; msg.hidden = true;
       S.lotRef = ref(); // a new amount is a new payment; the same one sent twice gives numbers once
     }
-    form.appendChild(card('lot', [
-      el('h3', { text: B ? x.b2 : x.pick }), grid,
-      el('label', { class: 'field' }, [el('span', { text: x.other }), other]),
-      sum, btn, msg,
-      el('p', { class: 'hint', style: 'margin-top:14px', text: (B ? x.hintB : x.hintA) + ' ' + x.cash })
+    form.appendChild(card('lot give' + (L.mine.length ? '' : ' tape'), [
+      el('h3', { text: B ? x.b2 : x.title }), B ? null : el('p', { text: x.lead }),
+      el('p', { class: 'price', text: x.price }), grid,
+      el('label', { class: 'field inline' }, [el('span', { text: x.other }), other]),
+      sum, btn, msg, B ? null : only()
     ], { style: '--r:-.3deg' }));
     sync();
     form.addEventListener('submit', function (e) {
@@ -829,7 +845,7 @@
       });
     });
     kids.push(form);
-    return zone(x.h, x.tag, kids, 'lotzone');
+    return whole();
   }
   function toRaffle() { var z = document.querySelector('.lotzone'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
@@ -899,9 +915,10 @@
     // After the draw the envelope goes first (Kaspars, 09.12). Guests never get a Santa card, so their order is unchanged.
     var envelope = santaCard(d.santa), drawn = !!(envelope && d.santa.state === 'drawn');
     (drawn ? [envelope, invite(me), programme(me)] : [invite(me), envelope, programme(me)]).forEach(function (n) { if (n) a.appendChild(n); });
-    [(me.answered && !S.editing) ? done(me) : coupon(me, d.party), raffle(d.lottery), who(d.party, d.santa)].forEach(function (n) { if (n) b.appendChild(n); });
+    [(me.answered && !S.editing) ? done(me) : coupon(me, d.party), who(d.party, d.santa)].forEach(function (n) { if (n) b.appendChild(n); });
     app.className = 'cols' + (S.dealt ? '' : ' deal');
     if (me.group === 'team' && !S.fresh) b.appendChild(el('p', { class: 'fine mylink' }, [el('span', { text: t('keepShort') })].concat(linkButtons('linkbtn mono'))));
+    var lot = raffle(d.lottery); if (lot) app.appendChild(lot); // first thing on the page, so the link in the email opens on it
     app.appendChild(a); app.appendChild(b);
     if (!S.dealt) {
       S.dealt = true;
@@ -912,6 +929,9 @@
 
   function load(keepEditing) {
     api('GET', { k: S.k }).then(function (j) {
+      if (j.me && j.lottery && S.got && S.got.length) {
+        j.lottery.mine = j.lottery.mine.concat(S.got.filter(function (n) { return j.lottery.mine.indexOf(n) < 0; })).sort(function (a, b) { return a - b; }); S.got = [];
+      }
       if (j.me) { S.data = j; S.view = 'main'; store.set('zsv_k', S.k); if (!keepEditing) S.editing = false; }
       else if (S.team && !qs.get('k')) { S.k = ''; return start(); }
       else { S.view = 'door'; S.err = errText(j.error); }
@@ -925,6 +945,7 @@
     api('POST', { paid: r }).then(function (j) {
       if (location.search) history.replaceState(null, '', location.pathname);
       S.lotNote = j.payment === 'settled' ? '' : j.payment === 'failed' ? 'failed' : 'pending';
+      S.got = j.numbers || []; // shown at once, even if the list in Notion is a moment behind
       if (!S.k) { S.view = 'door'; S.err = t('lot')[S.lotNote || 'doorPaid']; return render(); }
       load();
     });
@@ -946,6 +967,8 @@
   document.querySelectorAll('.lang button').forEach(function (b) {
     b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); store.set('zsv_lang', lang); render(); });
   });
+  // Browser "back" from the bank brings the old page with a disabled button: load it afresh.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   chrome();
   start();
 })();

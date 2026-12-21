@@ -33,8 +33,8 @@ async function readPayment(ref) {
     ref,
     amount: Number(p.initial_amount),
     at: p.transaction_time || p.payment_created_at,
-    lottery: /^DCCC-/.test(token),
-    cause: /^DCCC-/.test(token) ? 'DCCC izloze' : CAUSES[token] || 'Cits projekts',
+    lottery: /^Ziedojums-DCCC-/.test(token),
+    cause: /^Ziedojums-DCCC-/.test(token) ? 'Ziedojums DCCC (loterija)' : CAUSES[token] || 'Cits projekts',
     status: STATUS[p.payment_state] || 'Gaida',
     method: p.ob_details ? 'Bankas pārskaitījums' : WALLETS[p.cc_details && p.cc_details.wallet_source] || (p.cc_details ? 'Visa/Mastercard' : null),
   };

@@ -39,6 +39,9 @@ style += """
   .scenes { display:flex; flex-wrap:wrap; gap:6px; }
   .scenes button { background:none; border:1px solid var(--line); color:var(--chalk); border-radius:999px; padding:8px 12px 7px; cursor:pointer; }
   .scenes button[aria-pressed="true"] { background:var(--cream); color:var(--ink); border-color:var(--cream); }
+  .mail { background:#fff; color:#1f1f1f; border-radius:12px; padding:20px 18px 24px; max-width:640px; margin:0 auto; font:15.5px/1.55 Arial, Helvetica, sans-serif; overflow-wrap:anywhere; }
+  .mail p { margin:0 0 14px; } .mail a, .maillink { color:#0b57d0; text-decoration:underline; background:none; border:0; padding:0; font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
+  .mail dl { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:3px 12px; margin:0 0 18px; padding:0 0 14px; border-bottom:1px solid #ddd; font-size:14px; } .mail dt { color:#666; } .mail dd { margin:0; } .mail hr { border:0; border-top:1px solid #ddd; margin:20px 0; }
   .scenes button:focus-visible, .lang button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 """
 
@@ -57,15 +60,15 @@ LOTBTNS      <button type="button" class="mono" id="sc-team" data-scene="team">K
     </div>
   </div>
 """
-lot_buttons = '''      <button type="button" class="mono" id="sc-lota" data-scene="lota">Izloze A: caur biedrību</button>
-      <button type="button" class="mono" id="sc-lotb" data-scene="lotb">Izloze B: tieši DCCC</button>
-      <button type="button" class="mono" id="sc-lotdone" data-scene="lotdone">Ar numuriem</button>
-      <button type="button" class="mono" id="sc-lotend" data-scene="lotend">Burka pilna</button>
+lot_buttons = '''      <button type="button" class="mono" id="sc-mail" data-scene="mail">1. E-pasts</button>
+      <button type="button" class="mono" id="sc-lota" data-scene="lota">2. Atverot saiti</button>
+      <button type="button" class="mono" id="sc-lotdone" data-scene="lotdone">3. Pēc ziedojuma</button>
+      <button type="button" class="mono" id="sc-lotend" data-scene="lotend">Pēc 20:25</button>
       <button type="button" class="mono" id="sc-desk" data-scene="desk">Galds ieejā</button>
 '''
 review = review.replace('LOTBTNS', lot_buttons if LOT else '')
 if LOT:
-    review = re.sub(r'<p><b>.*?</p>', '<p><b>Izlozes makets.</b> Cilvēki, summas un rekvizīti ir izdomāti, un nekas netiek saglabāts vai apmaksāts. Pārslēdz A un B, izvēlies summu un spied pogu. Balvas vēl jāapstiprina.</p>', review, flags=re.S)
+    review = re.sub(r'<p><b>.*?</p>', '<p><b>Makets.</b> Cilvēki un summas ir izdomātas, nekas netiek apmaksāts. Zem šī rāmja lapa ir tāda, kādu to redzēs viesis.</p>', review, flags=re.S)
     review = re.sub(r'\n      <button[^\n]*data-scene="(team|guest|done|pick|santa|late|wait)"[^\n]*', '', review)
 body = once(body, '<div class="wrap">', '<div class="wrap">' + review)
 body = once(body, '<button type="button" class="mono" data-lang="lv"', '<button type="button" class="mono" id="lang-lv" data-lang="lv"')
@@ -151,26 +154,56 @@ js, n = re.subn(r"history\.replaceState\(null, '', location\.pathname \+ .*?\)\)
 assert n == 1
 js = once(js, "var link = location.origin + location.pathname + '?k=' + S.k;", "var link = 'https://kanep.es/zsv?k=a1b2c3d4e5f6a7';")
 scenes = r"""
-  var SCENES = { team: 'mock-4', guest: 'mock-7', done: 'mock-2', pick: '', santa: 'mock-1', late: 'mock-4', wait: 'mock-8', lota: 'mock-2', lotb: 'mock-2', lotdone: 'mock-2', lotend: 'mock-2', desk: '' };
+  var SCENES = { team: 'mock-4', guest: 'mock-7', done: 'mock-2', pick: '', santa: 'mock-1', late: 'mock-4', wait: 'mock-8', mail: '', lota: 'mock-5', lotdone: 'mock-5', lotend: 'mock-5', desk: '' };
   function scene(name) {
     DB = seed();
     if (name === 'santa' || name === 'late' || name === 'wait') DB.forEach(function (r) { if (r.group === 'team' && r.santa) r.inDraw = true; });
     // Rasa changed her mind after the draw and waits for a pair; in "late", Pēteris joining pairs them.
     if (name === 'late' || name === 'wait') DB.forEach(function (r) { if (r.id === 'mock-8') { r.rsvp = 'yes'; r.santa = true; r.answered = true; r.claimed = true; } });
-    LOT = /^lot|desk/.test(name) ? { mode: name === 'lota' ? 'A' : 'B', open: name !== 'lotend', mine: name === 'lotdone' || name === 'lotend' ? [12, 13, 31] : [], total: 470, count: 47, cash: 60 } : null;
-    S.desk = name === 'desk' ? 'galds' : ''; S.given = null; S.lotNote = ''; S.toLot = !!LOT;
+    LOT = /^lot|desk/.test(name) ? { mode: 'A', open: name !== 'lotend', mine: name === 'lotdone' || name === 'lotend' ? [12, 13, 31] : [], total: 470, count: 47, cash: 60 } : null;
+    S.desk = name === 'desk' ? 'galds' : ''; S.given = null; S.lotNote = ''; S.toLot = false;
     S.k = SCENES[name]; S.team = name === 'pick' ? 'komanda' : ''; S.fresh = false; S.editing = false; S.err = ''; S.dealt = false; S.view = 'loading';
     document.querySelectorAll('.scenes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-scene') === name)); });
+    if (name === 'mail') return mail();
     start();
   }
-  document.querySelectorAll('.scenes button').forEach(function (b) { b.addEventListener('click', function () { scene(b.getAttribute('data-scene')); }); });
+MAILFN  document.querySelectorAll('.scenes button').forEach(function (b) { b.addEventListener('click', function () { scene(b.getAttribute('data-scene')); }); });
   chrome();
   scene(START);
 })();
 """
+MAIL = r"""
+  function mail() {
+    var J = 'https://send.monobank.ua/jar/AEwiwdL3CH', I = 'https://www.instagram.com/p/DhIrFzqiJEf/';
+    var P = function (s) { return el('p', { text: s }); }, A = function (h) { return el('a', { href: h, target: '_blank', rel: 'noopener', text: h }); };
+    var go = function (txt) { return el('p', {}, [txt, el('br'), el('button', { type: 'button', class: 'maillink', text: 'https://kanep.es/zsv?k=a1b2c3d4e5f6a7#izloze', on: { click: function () { scene('lota'); scrollTo(0, document.querySelector('.review').offsetHeight + 20); } } })]); };
+    app.textContent = ''; app.className = '';
+    app.appendChild(el('article', { class: 'mail' }, [
+      el('dl', {}, [el('dt', { text: 'No' }), el('dd', { text: 'Kaspars Kondratjuks' }), el('dt', { text: 'Kam' }), el('dd', { text: 'Marta (tikai tie, kas atbildējuši “nākšu”)' }), el('dt', { text: 'Temats' }), el('dd', { text: 'Drīz tiekamies! Un ziedojums DCCC atbalstam' })]),
+      P('Sveiki, Marta!'),
+      P('Vai viss gatavs pasākumam? Tas jau ir drīz, ļoti tevi gaidīsim, un izskatās, ka būs jautra ballīte.'),
+      P('Bet, kamēr plānojām savu pasākumu, diemžēl saņēmām bēdīgas ziņas no kolēģiem.')
+    ].concat(T.lv.lot.p.map(P), [
+      go('10 € = viens numurs. Piedalīties var līdz 22.12. plkst. 20:25, izloze plkst. 20:30:'),
+      el('p', {}, ['Nevēlies piedalīties loterijā, bet gribi noziedot? Tieši DCCC krājkontā:', el('br'), A(J)]),
+      el('p', {}, ['DCCC ieraksts par ziedojumu vākšanu:', el('br'), A(I)]),
+      P('Kaspars no KKC komandas'), el('hr'),
+      P('Hi Marta!'),
+      P('Are you ready for the party? It is almost here, we can’t wait to see you, and it looks like it will be a fun one.'),
+      P('But while we were planning our party, we sadly received bad news from our colleagues.')
+    ], T.en.lot.p.map(P), [
+      go('€10 = one number. You can take part until 22 December, 20:25. The draw is at 20:30:'),
+      el('p', {}, ['Don’t want to join the lottery, just donate? Directly to the DCCC fundraiser:', el('br'), A(J)]),
+      el('p', {}, ['DCCC post about the fundraiser:', el('br'), A(I)]),
+      P('Kaspars from the KKC team')
+    ])));
+  }
+"""
+scenes = scenes.replace('MAILFN', MAIL if LOT else '  function mail() {}\n')
+js = once(js, "  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });\n", "")
 js = once(js, "  chrome();\n  start();\n})();\n", scenes.replace('START', "'lota'" if LOT else "'team'"))
 
-head = '<title>Izloze DCCC — ielūguma lapas makets</title>\n<meta name="claude:search" content="Makets izlozes sadaļai Ziemassvētku ielūguma lapā: 10 eiro ir viens numurs, divi naudas ceļa varianti, numuri viesim un galda skats ieejā. Skatus pārslēdz ar pogām augšā. Tumšs ziņojumu dēlis ar papīra kartītēm; dati izdomāti.">' if LOT else '<title>Ziemassvētku ielūguma makets</title>'
+head = '<title>Izloze DCCC — ielūguma lapas makets</title>\n<meta name="claude:search" content="Makets izlozes sadaļai Ziemassvētku ielūguma lapā: E-pasts viesim, ziedojuma bloks lapas augšā, numuri pēc maksājuma un galda skats ieejā. Skatus pārslēdz ar pogām augšā. Tumšs ziņojumu dēlis ar papīra kartītēm; dati izdomāti.">' if LOT else '<title>Ziemassvētku ielūguma makets</title>'
 out = """<!DOCTYPE html>
 <html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 %s
