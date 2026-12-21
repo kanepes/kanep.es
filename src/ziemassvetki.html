@@ -347,7 +347,7 @@
         cash: 'Skaidru naudu var iedot pie galda ieejā.',
         mine: function (n) { return n === 1 ? 'Tavs numurs' : 'Tavi numuri'; }, mineP: 'Paldies! Numurs būs burkā. Ja izlozes brīdī nebūsi blakus, balvu pataupīsim.',
         closed: 'Numuri vairs netiek izsniegti, burka ir pilna. Uz tikšanos izlozē!',
-        failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā. Atver šo lapu pēc brīža, un numuri būs šeit.',
+        failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā. Numuri šeit parādīsies paši, parasti minūtes laikā. Ja ne, atver šo lapu vēlreiz.',
         doorPaid: 'Paldies, maksājums saņemts! Numurus redzēsi savā ielūguma lapā: atver saiti no sava ielūguma.',
         eAmount: 'Ieraksti veselu summu no 10 līdz 300 €.', eClosed: 'Numuri vairs netiek izsniegti.'
       },
@@ -434,7 +434,7 @@
         cash: 'You can give cash at the table by the entrance.',
         mine: function (n) { return n === 1 ? 'Your number' : 'Your numbers'; }, mineP: 'Thank you! Your number will be in the jar. If you are not around for the draw, we will keep your prize.',
         closed: 'No more numbers, the jar is full. See you at the draw!',
-        failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. Open this page again in a moment and your numbers will be here.',
+        failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. Your numbers will appear here by themselves, usually within a minute. If not, open this page again.',
         doorPaid: 'Thank you, we have received the payment! You will see your numbers on your invitation page: open the link from your invitation.',
         eAmount: 'Enter a whole amount from €10 to €300.', eClosed: 'No more numbers are being given out.'
       },
@@ -941,14 +941,20 @@
   }
   // Back from the bank: the server reads the payment from EveryPay and gives the numbers, then the page opens as usual.
   function back() {
-    var r = S.paid; S.paid = ''; S.toLot = true;
-    api('POST', { paid: r }).then(function (j) {
-      if (location.search) history.replaceState(null, '', location.pathname);
-      S.lotNote = j.payment === 'settled' ? '' : j.payment === 'failed' ? 'failed' : 'pending';
-      S.got = j.numbers || []; // shown at once, even if the list in Notion is a moment behind
-      if (!S.k) { S.view = 'door'; S.err = t('lot')[S.lotNote || 'doorPaid']; return render(); }
-      load();
-    });
+    var r = S.paid, tries = 0; S.paid = '';
+    (function check() {
+      api('POST', { paid: r }).then(function (j) {
+        var note = j.payment === 'settled' ? '' : j.payment === 'failed' ? 'failed' : 'pending';
+        // The bank may need a few seconds more: ask again quietly, about a minute in all; redraw only when something changed.
+        if (note === 'pending' && tries++ < 15) setTimeout(check, 4000);
+        if (note === 'pending' && tries > 1) return;
+        if (location.search) history.replaceState(null, '', location.pathname);
+        S.lotNote = note; S.toLot = true;
+        S.got = j.numbers || []; // shown at once, even if the list in Notion is a moment behind
+        if (!S.k) { S.view = 'door'; S.err = t('lot')[note || 'doorPaid']; return render(); }
+        load(S.editing);
+      });
+    })();
   }
   function start() {
     if (S.desk) return api('POST', { desk: S.desk, action: 'state' }).then(function (j) {
