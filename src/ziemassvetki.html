@@ -344,7 +344,7 @@
         payA: function (a, n) { return 'Ziedot ' + a + ' €' + (n ? ' · ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri') : ''); }, hintA: 'Maksā ar karti vai internetbankā. Nauda nonāk biedrības kontā, un pēc vakara visu kopā, atskaitot bankas komisiju, pārskaitām DCCC vākumam.',
         b1: '1. Samaksā DCCC', linkB: 'Atvērt DCCC ziedojumu lapu', bankB: 'Vai pārskaiti:', copy: 'Kopēt rekvizītus',
         b2: '2. Atzīmē, cik samaksāji', payB: function (a) { return 'Samaksāju ' + a + ' €'; }, hintB: 'Nauda iet tieši DCCC. Numurus iedodam uz godavārda.',
-        cash: 'Skaidru naudu var iedot pie galda ieejā.',
+        cash: 'Skaidru naudu var iedot pie galda ieejā.', cashA: 'Vari ziedot arī skaidrā naudā uz vietas, pie galda ieejā. 10 € = 1 numurs.',
         mine: function (n) { return n === 1 ? 'Tavs numurs' : 'Tavi numuri'; }, mineP: 'Paldies! Numurs būs burkā. Ja izlozes brīdī nebūsi blakus, balvu pataupīsim.',
         closed: 'Numuri vairs netiek izsniegti, burka ir pilna. Uz tikšanos izlozē!',
         failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā. Numuri šeit parādīsies paši, parasti minūtes laikā. Ja ne, atver šo lapu vēlreiz.',
@@ -431,7 +431,7 @@
         payA: function (a, n) { return 'Donate €' + a + (n ? ' · ' + n + (n === 1 ? ' number' : ' numbers') : ''); }, hintA: 'Pay by card or online bank. The money goes to our association\'s account, and after the party we send it all, minus bank fees, to the DCCC fundraiser.',
         b1: '1. Pay DCCC', linkB: 'Open the DCCC donation page', bankB: 'Or make a transfer:', copy: 'Copy bank details',
         b2: '2. Tell us how much you paid', payB: function (a) { return 'I paid €' + a; }, hintB: 'The money goes straight to DCCC. We take your word for it.',
-        cash: 'You can give cash at the table by the entrance.',
+        cash: 'You can give cash at the table by the entrance.', cashA: 'You can also donate in cash at the party, at the table by the entrance. €10 = 1 number.',
         mine: function (n) { return n === 1 ? 'Your number' : 'Your numbers'; }, mineP: 'Thank you! Your number will be in the jar. If you are not around for the draw, we will keep your prize.',
         closed: 'No more numbers, the jar is full. See you at the draw!',
         failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. Your numbers will appear here by themselves, usually within a minute. If not, open this page again.',
@@ -779,7 +779,7 @@
         el('p', { class: 'links' }, [out(JAR, x.jar), out(POST, x.post)]),
         el('dl', {}, [el('dt', { text: x.prizes }), el('dd', { text: x.prizesV }), el('dt', { text: x.when }), el('dd', { text: x.whenV })]
           .concat(L.count ? [el('dt', { text: x.sofar }), el('dd', { text: x.sofarV(L.total, L.count) })] : [])),
-        L.open ? el('p', { class: 'hint', style: 'margin-top:14px', text: (B ? x.hintB : x.hintA) + ' ' + x.cash }) : null
+        L.open ? el('p', { class: 'hint', style: 'margin-top:14px', text: B ? x.hintB + ' ' + x.cash : x.hintA }) : null
       ]), { style: '--r:.4deg' })])], 'lotzone');
     };
     if (S.lotNote) kids.push(card('rose', [el('p', { text: x[S.lotNote] })]));
@@ -831,7 +831,7 @@
       el('h3', { text: B ? x.b2 : x.title }), B ? null : el('p', { text: x.lead }),
       el('p', { class: 'price', text: x.price }), el('p', {}, [el('strong', { text: x.win })]), grid,
       el('label', { class: 'field inline' }, [el('span', { text: x.other }), other]),
-      sum, btn, msg, B ? null : only()
+      sum, btn, msg, B ? null : el('p', { style: 'margin:12px 0 0', text: x.cashA }), B ? null : only()
     ], { style: '--r:-.3deg' }));
     sync();
     form.addEventListener('submit', function (e) {
