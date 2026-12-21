@@ -337,7 +337,7 @@
         h: 'Labdarības loterija', tag: 'līdz 22.12. 20:25', title: 'Ziedojums DCCC atbalstam',
         lead: 'Vācam auto remontam Ukrainas 128. brigādei, kurā dien Dņipro kultūras cilvēki.',
         story: 'Kāpēc to darām', p: ['Pēc nesenā Krievijas uzbrukuma Dņipro pilsētai Ukrainā, kurā cieta arī Dņipro Laikmetīgās kultūras centrs (DCCC), mēs rīkojam Ziemassvētku labdarības loteriju. Tā veltīta ziedojumu vākšanai, ko uzsākuši mūsu draugi un kolēģi no DCCC.', 'Lai gan bojāta ir viņu pašu kultūras telpa, komanda izvēlējusies atbalstīt steidzamāku mērķi: automašīnu remontu Ukrainas 128. brigādei “Dyke Pole” (Mežonīgais lauks), kurā šobrīd dien vairāki Dņipro kultūras un elektroniskās mūzikas kopienas cilvēki.', 'Mūsu labdarības loterijas ieņēmumi papildinās šo vākumu kā solidaritātes žests mūsu ukraiņu kolēģiem un kopienām, ko skāris Krievijas karš.'],
-        price: '10 € = 1 numurs', win: 'Katrs numurs ir iespēja laimēt īpašas balvas no Rūsas, Austras un KKC. Jo vairāk ziedo, jo vairāk iespēju.', only: 'Nevēlos piedalīties loterijā, bet noziedot', onlyEnd: 'Noziedot tieši DCCC', onlyP: 'Atvērsies DCCC krājkonts, nauda iet tieši viņiem.', post: 'DCCC ieraksts par ziedojumu vākšanu', jar: 'DCCC krājkonts',
+        price: '10 € = 1 numurs', win: 'Katrs numurs ir iespēja laimēt īpašas balvas no Rūsas, Austras un KKC. Jo vairāk ziedo, jo vairāk iespēju.', only: 'Nevēlos piedalīties loterijā, bet noziedot', onlyEnd: 'Noziedot tieši DCCC', onlyP: 'Atvērsies DCCC krājkonts, nauda iet tieši viņiem.', onlyNo: 'Ja Monobank nepieņem tavu karti, ziedo ar pogu augstāk, un mēs nodosim naudu DCCC.', post: 'DCCC ieraksts par ziedojumu vākšanu', jar: 'DCCC krājkonts',
         prizes: 'Balvas', prizesV: 'No Rūsas, Austras un KKC', when: 'Izloze', whenV: '22. decembrī plkst. 20:30', sofar: 'Kopā', sofarV: function (sum, n) { return sum + ' € · ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
         pick: 'Cik ziedosi?', other: 'Cita summa', otherPh: '10–300 €',
         gives: function (a, n) { return a + ' € = ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' numurs' : ' numuri'); },
@@ -424,7 +424,7 @@
         h: 'Charity lottery', tag: 'until 22 Dec, 20:25', title: 'Donation in support of DCCC',
         lead: 'We are raising money to repair vehicles for Ukraine’s 128th Brigade, where people from Dnipro’s cultural community serve.',
         story: 'Why we are doing this', p: ['Following Russia’s recent attack on city of Dnipro in Ukraine, which also damaged the Dnipro Center for Contemporary Culture (DCCC), we are launching the Christmas charity lottery dedicated to a fundraiser launched by our friends and colleagues at DCCC.', 'Despite the damage to their own cultural space, the team has chosen to direct support towards a more urgent cause: repairing vehicles for Ukraine’s 128th Brigade “Dyke Pole” (Wild Field), where several members of Dnipro’s cultural and electronic music community are currently serving.', 'The proceeds from our charity lottery will contribute to this fundraiser as a gesture of solidarity with our Ukrainian colleagues and the communities affected by Russia’s ongoing war.'],
-        price: '€10 = 1 number', win: 'Each number is a chance to win special prizes from Rūsa, Austra and KKC. The more you donate, the more chances you have.', only: 'I don’t want to join the lottery, just donate', onlyEnd: 'Donate straight to DCCC', onlyP: 'Opens the DCCC fundraiser. The money goes straight to them.', post: 'DCCC post about the fundraiser', jar: 'DCCC fundraiser',
+        price: '€10 = 1 number', win: 'Each number is a chance to win special prizes from Rūsa, Austra and KKC. The more you donate, the more chances you have.', only: 'I don’t want to join the lottery, just donate', onlyEnd: 'Donate straight to DCCC', onlyP: 'Opens the DCCC fundraiser. The money goes straight to them.', onlyNo: 'If Monobank does not accept your card, donate with the button above and we will pass the money on to DCCC.', post: 'DCCC post about the fundraiser', jar: 'DCCC fundraiser',
         prizes: 'Prizes', prizesV: 'From Rūsa, Austra and KKC', when: 'The draw', whenV: '22 December at 20:30', sofar: 'So far', sofarV: function (sum, n) { return '€' + sum + ' · ' + n + (n === 1 ? ' number' : ' numbers'); },
         pick: 'How much will you give?', other: 'Another amount', otherPh: '€10–300',
         gives: function (a, n) { return '€' + a + ' = ' + n + (n === 1 ? ' number' : ' numbers'); },
@@ -772,7 +772,7 @@
     if (!L) return null;
     var x = t('lot'), B = L.mode === 'B', kids = [];
     var out = function (href, text, cls) { return el('a', { class: cls || '', href: href, target: '_blank', rel: 'noopener', text: text }); };
-    var only = function () { return el('div', { class: 'only' }, [out(JAR, L.open ? x.only : x.onlyEnd, 'btn ghost'), el('p', { class: 'hint', text: x.onlyP })]); };
+    var only = function () { return el('div', { class: 'only' }, [out(JAR, L.open ? x.only : x.onlyEnd, 'btn ghost'), el('p', { class: 'hint', text: x.onlyP }), L.open ? el('p', { class: 'hint', text: x.onlyNo }) : null]); };
     var whole = function () {
       return zone(x.h, x.tag, [el('div', { class: 'lotcols' }, [el('div', {}, kids), card('blue lot story', [
         el('h3', { text: x.story })].concat(x.p.map(function (p) { return el('p', { text: p }); }), [
