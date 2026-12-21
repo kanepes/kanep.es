@@ -184,7 +184,8 @@ MAIL = r"""
       P('Vai viss gatavs pasākumam? Tas jau ir drīz, ļoti tevi gaidīsim, un izskatās, ka būs jautra ballīte.'),
       P('Bet, kamēr plānojām savu pasākumu, diemžēl saņēmām bēdīgas ziņas no kolēģiem.')
     ].concat(T.lv.lot.p.map(P), [
-      go('10 € = viens numurs. Piedalīties var līdz 22.12. plkst. 20:25, izloze plkst. 20:30:'),
+      P('Katrs, kurš piedalās loterijā, var laimēt īpašas balvas no Rūsas, Austras un KKC. 10 € = viens numurs jeb viena iespēja laimēt. Jo vairāk ziedo, jo vairāk iespēju: par 20 € divas, par 50 € piecas.'),
+      go('Piedalīties var līdz 22.12. plkst. 20:25, izloze plkst. 20:30:'),
       el('p', {}, ['Nevēlies piedalīties loterijā, bet gribi noziedot? Tieši DCCC krājkontā:', el('br'), A(J)]),
       el('p', {}, ['DCCC ieraksts par ziedojumu vākšanu:', el('br'), A(I)]),
       P('Kaspars no KKC komandas'), el('hr'),
@@ -192,7 +193,8 @@ MAIL = r"""
       P('Are you ready for the party? It is almost here, we can’t wait to see you, and it looks like it will be a fun one.'),
       P('But while we were planning our party, we sadly received bad news from our colleagues.')
     ], T.en.lot.p.map(P), [
-      go('€10 = one number. You can take part until 22 December, 20:25. The draw is at 20:30:'),
+      P('Everyone who takes part in the lottery has a chance to win special prizes from Rūsa, Austra and KKC. €10 = one number, or one chance to win. The more you donate, the more chances you have: two for €20, five for €50.'),
+      go('You can take part until 22 December, 20:25. The draw is at 20:30:'),
       el('p', {}, ['Don’t want to join the lottery, just donate? Directly to the DCCC fundraiser:', el('br'), A(J)]),
       el('p', {}, ['DCCC post about the fundraiser:', el('br'), A(I)]),
       P('Kaspars from the KKC team')
