@@ -349,7 +349,7 @@
         mine: function (n) { return n === 1 ? 'Tavs numurs' : 'Tavi numuri'; }, mineP: 'Paldies! Numurs būs burkā. Ja izlozes brīdī nebūsi blakus, balvu pataupīsim.',
         closed: 'Numuri vairs netiek izsniegti, burka ir pilna. Uz tikšanos izlozē!',
         walkName: 'Tavs vārds un uzvārds', eName: 'Ieraksti savu vārdu, lai zinām, kam pieder numuri.', walkKeep: 'Paldies! Numuri ir burkā ar tavu vārdu. Nofotografē šo ekrānu, lai tos neaizmirstu.',
-        failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā. Numuri šeit parādīsies paši, parasti minūtes laikā. Ja ne, atver šo lapu vēlreiz.',
+        failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā, tas var aizņemt dažas minūtes. Viss kārtībā: numuri šeit parādīsies paši. Ja pēc 5 minūtēm to vēl nav, atver šo lapu vēlreiz.',
         doorPaid: 'Paldies, maksājums saņemts! Numurus redzēsi savā ielūguma lapā: atver saiti no sava ielūguma.',
         eAmount: 'Ieraksti veselu summu no 10 līdz 300 €.', eClosed: 'Numuri vairs netiek izsniegti.'
       },
@@ -438,7 +438,7 @@
         mine: function (n) { return n === 1 ? 'Your number' : 'Your numbers'; }, mineP: 'Thank you! Your number will be in the jar. If you are not around for the draw, we will keep your prize.',
         closed: 'No more numbers, the jar is full. See you at the draw!',
         walkName: 'Your name and surname', eName: 'Enter your name so we know whose numbers they are.', walkKeep: 'Thank you! Your numbers are in the jar under your name. Take a screenshot so you remember them.',
-        failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. Your numbers will appear here by themselves, usually within a minute. If not, open this page again.',
+        failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. This can take a few minutes. All is well: your numbers will appear here by themselves. If they are not here in 5 minutes, open this page again.',
         doorPaid: 'Thank you, we have received the payment! You will see your numbers on your invitation page: open the link from your invitation.',
         eAmount: 'Enter a whole amount from €10 to €300.', eClosed: 'No more numbers are being given out.'
       },
@@ -953,8 +953,9 @@
     (function check() {
       api('POST', { paid: r }).then(function (j) {
         var note = j.payment === 'settled' ? '' : j.payment === 'failed' ? 'failed' : 'pending';
-        // The bank may need a few seconds more: ask again quietly, about a minute in all; redraw only when something changed.
-        if (note === 'pending' && tries++ < 15) setTimeout(check, 4000);
+        // The bank may need a few seconds more: ask again quietly, about 3 minutes in all; redraw only when something changed.
+        if (note === 'pending' && tries++ < 45) setTimeout(check, 4000); // about 3 minutes: bank links can take longer than cards
+        if (S.walk) store.set('zsv_walkref', note === 'pending' && j.error !== 'unknown' ? r : ''); // QR page has no invitation to come back to: keep the payment until it settles
         if (note === 'pending' && tries > 1) return;
         if (location.search) history.replaceState(null, '', location.pathname);
         S.lotNote = note; S.toLot = true;
@@ -979,6 +980,7 @@
     });
     if (S.paid) return back();
     if (S.walk && S.k) { location.replace('/ziemassvetki?k=' + encodeURIComponent(S.k) + '#izloze'); return; }
+    if (S.walk && store.get('zsv_walkref')) { S.paid = store.get('zsv_walkref'); return back(); }
     if (S.walk) return walk();
     if (S.k) return load();
     if (S.team) return api('GET', { t: S.team }).then(function (j) {
