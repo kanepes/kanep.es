@@ -26,6 +26,7 @@ module.exports = async (req, res) => {
       const q = req.query || {};
       if (q.k) return send(res, await zsv.state(String(q.k)));
       if (q.t) return send(res, await zsv.teamList(String(q.t)));
+      if (q.walk) return send(res, await zsv.walkState());
       return res.status(400).json({ error: 'missing' });
     }
     if (req.method === 'POST') {
@@ -34,6 +35,7 @@ module.exports = async (req, res) => {
       if (!body || typeof body !== 'object' || JSON.stringify(body).length > 4000) return res.status(400).json({ error: 'body' });
       if (body.admin) return send(res, await zsv.admin(body));
       if (body.desk) return send(res, await zsv.desk(body));
+      if (body.walk === 'pay') return send(res, await zsv.walkPay(body));
       if (body.paid) return send(res, await zsv.paid(String(body.paid)));
       if (body.k && body.lottery) return send(res, await zsv.play(body));
       if (body.t && body.pick) return send(res, await zsv.claim(String(body.t), String(body.pick)));

@@ -348,6 +348,7 @@
         cash: 'Skaidru naudu var iedot pie galda ieejā.', cashA: 'Vari ziedot arī skaidrā naudā uz vietas, pie galda ieejā. 10 € = 1 numurs.',
         mine: function (n) { return n === 1 ? 'Tavs numurs' : 'Tavi numuri'; }, mineP: 'Paldies! Numurs būs burkā. Ja izlozes brīdī nebūsi blakus, balvu pataupīsim.',
         closed: 'Numuri vairs netiek izsniegti, burka ir pilna. Uz tikšanos izlozē!',
+        walkName: 'Tavs vārds un uzvārds', eName: 'Ieraksti savu vārdu, lai zinām, kam pieder numuri.', walkKeep: 'Paldies! Numuri ir burkā ar tavu vārdu. Nofotografē šo ekrānu, lai tos neaizmirstu.',
         failed: 'Maksājums netika pabeigts, nauda nav noņemta. Vari mēģināt vēlreiz.', pending: 'Banka maksājumu vēl apstrādā. Numuri šeit parādīsies paši, parasti minūtes laikā. Ja ne, atver šo lapu vēlreiz.',
         doorPaid: 'Paldies, maksājums saņemts! Numurus redzēsi savā ielūguma lapā: atver saiti no sava ielūguma.',
         eAmount: 'Ieraksti veselu summu no 10 līdz 300 €.', eClosed: 'Numuri vairs netiek izsniegti.'
@@ -436,6 +437,7 @@
         cash: 'You can give cash at the table by the entrance.', cashA: 'You can also donate in cash at the party, at the table by the entrance. €10 = 1 number.',
         mine: function (n) { return n === 1 ? 'Your number' : 'Your numbers'; }, mineP: 'Thank you! Your number will be in the jar. If you are not around for the draw, we will keep your prize.',
         closed: 'No more numbers, the jar is full. See you at the draw!',
+        walkName: 'Your name and surname', eName: 'Enter your name so we know whose numbers they are.', walkKeep: 'Thank you! Your numbers are in the jar under your name. Take a screenshot so you remember them.',
         failed: 'The payment was not completed and no money was taken. You can try again.', pending: 'The bank is still processing the payment. Your numbers will appear here by themselves, usually within a minute. If not, open this page again.',
         doorPaid: 'Thank you, we have received the payment! You will see your numbers on your invitation page: open the link from your invitation.',
         eAmount: 'Enter a whole amount from €10 to €300.', eClosed: 'No more numbers are being given out.'
@@ -459,7 +461,7 @@
   var lang = qs.get('lang') === 'en' || (!qs.get('lang') && store.get('zsv_lang') === 'en') ? 'en' : 'lv';
   var t = function (key) { return T[lang][key]; };
   var app = document.getElementById('app');
-  var S = { k: qs.get('k') || store.get('zsv_k') || '', team: qs.get('t') || '', data: null, editing: false, view: 'loading', err: '', fresh: false, dealt: false, paid: qs.get('payment_reference') || '', desk: qs.get('galds') || '', lotNote: '', lotRef: '' };
+  var S = { k: qs.get('k') || store.get('zsv_k') || '', team: qs.get('t') || '', data: null, editing: false, view: 'loading', err: '', fresh: false, dealt: false, paid: qs.get('payment_reference') || '', desk: qs.get('galds') || '', lotNote: '', lotRef: '', walk: location.pathname.replace(/\/+$/, '') === '/izloze' };
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -479,7 +481,7 @@
       .catch(function () { return { error: 'upstream' }; });
   }
   var errText = function (code) {
-    return { unknown: t('eUnknown'), not_open: t('eNotOpen'), slot_full: t('eSlot'), shift: t('eShift'), rsvp: t('eRsvp'), taken: t('eTaken'), amount: t('lot').eAmount, lottery_closed: t('lot').eClosed }[code] || t('eUp');
+    return { unknown: t('eUnknown'), not_open: t('eNotOpen'), slot_full: t('eSlot'), shift: t('eShift'), rsvp: t('eRsvp'), taken: t('eTaken'), amount: t('lot').eAmount, name: t('lot').eName, lottery_closed: t('lot').eClosed }[code] || t('eUp');
   };
 
   function chrome() {
@@ -788,7 +790,7 @@
     if (L.mine.length) kids.push(card('yellow tape lot', [
       el('h3', { text: x.mine(L.mine.length) }),
       el('ul', { class: 'tix' }, L.mine.map(function (n) { return el('li', { text: String(n) }); })),
-      el('p', { text: x.mineP })
+      el('p', { text: S.view === 'walk' ? x.walkKeep : x.mineP })
     ], { style: '--r:.7deg', id: 'numuri' }));
     if (!L.open) { kids.push(card('lot', [el('h3', { text: x.title }), el('p', { text: x.closed }), only()])); return whole(); }
 
@@ -816,6 +818,7 @@
       if (!other.value && !c) form.querySelector('input[name=amount]').checked = true;
       sync();
     } } });
+    var who = S.view === 'walk' ? el('input', { type: 'text', name: 'name', maxlength: '40', autocomplete: 'name' }) : null;
     var sum = el('p', { class: 'sum' }), btn = el('button', { type: 'submit', class: 'btn' }), msg = el('p', { class: 'msg err', hidden: true });
     function amount() {
       var c = form.querySelector('input[name=amount]:checked'), v = other.value.trim() || (c ? c.value : '');
@@ -831,7 +834,8 @@
     }
     form.appendChild(card('lot give' + (L.mine.length ? '' : ' tape'), [
       el('h3', { text: B ? x.b2 : x.title }), B ? null : el('p', { text: x.lead }),
-      el('p', { class: 'price', text: x.price }), el('p', {}, [el('strong', { text: x.win })]), grid,
+      el('p', { class: 'price', text: x.price }), el('p', {}, [el('strong', { text: x.win })]),
+      who ? el('label', { class: 'field' }, [el('span', { text: x.walkName }), who]) : null, grid,
       el('label', { class: 'field inline' }, [el('span', { text: x.other }), other]),
       sum, btn, msg, B ? null : el('p', { style: 'margin:12px 0 0', text: x.cashA }), B ? null : only()
     ], { style: '--r:-.3deg' }));
@@ -839,9 +843,10 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var a = amount(); if (!a) return;
+      if (who && who.value.trim().length < 2) { msg.textContent = x.eName; msg.hidden = false; who.focus(); return; }
       btn.disabled = true; msg.hidden = true;
-      api('POST', { k: S.k, lottery: B ? 'paid' : 'pay', amount: a, ref: S.lotRef, lang: lang }).then(function (j) {
-        if (j.pay) { location.href = j.pay; return; }
+      api('POST', who ? { walk: 'pay', name: who.value, amount: a, lang: lang } : { k: S.k, lottery: B ? 'paid' : 'pay', amount: a, ref: S.lotRef, lang: lang }).then(function (j) {
+        if (j.pay) { store.set('zsv_lang', lang); location.href = j.pay; return; } // the bank sends them back without ?lang
         if (j.me) { S.data = j; S.lotNote = ''; render(); toRaffle(); return; }
         btn.disabled = false; msg.textContent = errText(j.error); msg.hidden = false;
       });
@@ -911,6 +916,7 @@
     if (S.view === 'door') return app.appendChild(door(S.err));
     if (S.view === 'picker') return app.appendChild(picker());
     if (S.view === 'table') return app.appendChild(table());
+    if (S.view === 'walk') return app.appendChild(raffle(S.walkData));
     if (S.view !== 'main') return app.appendChild(el('section', { class: 'zone narrow' }, [card('tape', [el('p', { text: t('loading') })])]));
     var d = S.data, me = d.me;
     var a = el('div'), b = el('div');
@@ -953,10 +959,18 @@
         if (location.search) history.replaceState(null, '', location.pathname);
         S.lotNote = note; S.toLot = true;
         S.got = j.numbers || []; // shown at once, even if the list in Notion is a moment behind
+        if (S.walk) return walk();
         if (!S.k) { S.view = 'door'; S.err = t('lot')[note || 'doorPaid']; return render(); }
         load(S.editing);
       });
     })();
+  }
+  // kanep.es/izloze (QR at the party): pay without the invitation link. Someone whose invitation is saved on this phone goes to it.
+  function walk() {
+    api('GET', { walk: 1 }).then(function (j) {
+      if (j.walk) { j.walk.mine = S.got || []; S.walkData = j.walk; S.view = 'walk'; } else { S.view = 'door'; S.err = errText(j.error); }
+      render();
+    });
   }
   function start() {
     if (S.desk) return api('POST', { desk: S.desk, action: 'state' }).then(function (j) {
@@ -964,6 +978,8 @@
       render();
     });
     if (S.paid) return back();
+    if (S.walk && S.k) { location.replace('/ziemassvetki?k=' + encodeURIComponent(S.k) + '#izloze'); return; }
+    if (S.walk) return walk();
     if (S.k) return load();
     if (S.team) return api('GET', { t: S.team }).then(function (j) {
       if (j.team) { S.teamList = j.team; S.view = 'picker'; } else { S.view = 'door'; S.err = errText(j.error); }
