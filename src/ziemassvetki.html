@@ -333,6 +333,7 @@
       sKeep: 'Vārds ir saglabāts un vairs nemainīsies. Ja aploksne kādreiz nav redzama, dod ziņu Kasparam.',
       sAway: 'Tu atzīmēji, ka nenāksi. Tavs Ziemassvētku draugs dāvanu tik un tā gaidīs: iedod to līdzi kolēģim vai atstāj KKC birojā.',
       sWait: function (n) { return 'Pieteikties var līdz 9. decembrim, tad izlozēsim. Pagaidām pieteikušies: ' + n + '.'; },
+      desk: { h: 'Izlozes galds', modeA: 'caur biedrību', modeB: 'tieši DCCC', give: 'Izsniegt numurus', name: 'Vārds, uzvārds', sum: 'Summa, €', self: 'Samaksāts tieši DCCC (nav skaidra nauda)', bad: 'Vajag vārdu un veselu summu no 10 līdz 300 €.', slip: 'Uzraksti numurus uz lapiņas un iedod viesim.', find: 'Kam ir šis numurs?', drawn: 'Izvilktais numurs', go: 'Atrast', none: 'Tāda numura nav', total: 'Kopā', cash: 'Skaidrā naudā', given: 'Izsniegti numuri', last: 'pēdējais' },
       lot: {
         h: 'Labdarības loterija', tag: 'līdz 22.12. 20:25', title: 'Ziedojums DCCC atbalstam',
         lead: 'Vācam auto remontam Ukrainas 128. brigādei, kurā dien Dņipro kultūras cilvēki.',
@@ -420,6 +421,7 @@
       sKeep: 'The name is saved and will not change. If the envelope ever goes missing, tell Kaspars.',
       sAway: 'You said you are not coming. Your Christmas friend is still waiting for a gift: send it with a colleague or leave it at the KKC office.',
       sWait: function (n) { return 'Sign up by 9 December, then we draw. Signed up so far: ' + n + '.'; },
+      desk: { h: 'Raffle table', modeA: 'through the association', modeB: 'straight to DCCC', give: 'Give numbers', name: 'Name', sum: 'Amount, €', self: 'Paid straight to DCCC (not cash)', bad: 'Enter a name and a whole amount from €10 to €300.', slip: 'Write the numbers on a slip and give it to the guest.', find: 'Whose number is this?', drawn: 'Number drawn', go: 'Find', none: 'No such number', total: 'Total', cash: 'Cash', given: 'Numbers given', last: 'last' },
       lot: {
         h: 'Charity lottery', tag: 'until 22 Dec, 20:25', title: 'Donation in support of DCCC',
         lead: 'We are raising money to repair vehicles for Ukraine’s 128th Brigade, where people from Dnipro’s cultural community serve.',
@@ -849,39 +851,39 @@
   }
   function toRaffle() { var z = document.querySelector('.lotzone'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-  // The table by the entrance (?galds=code), Latvian only: cash and numbers for a +1, whose number is it.
+  // The table by the entrance (?galds=code), LV/EN: cash and numbers for a +1, whose number is it.
   function table() {
-    var d = S.deskData, nameIn = el('input', { type: 'text', name: 'name', maxlength: '60', autocomplete: 'off' }), sumIn = el('input', { type: 'text', inputmode: 'numeric', maxlength: '3', value: '10' });
+    var D = t('desk'), d = S.deskData, nameIn = el('input', { type: 'text', name: 'name', maxlength: '60', autocomplete: 'off' }), sumIn = el('input', { type: 'text', inputmode: 'numeric', maxlength: '3', value: '10' });
     var self = el('input', { type: 'checkbox' }), msg = el('p', { class: 'msg err', hidden: true }), r = ref();
-    var btn = el('button', { type: 'submit', class: 'btn', style: 'margin-top:16px', text: 'Izsniegt numurus' });
+    var btn = el('button', { type: 'submit', class: 'btn', style: 'margin-top:16px', text: D.give });
     var form = el('form', { novalidate: true }, [card('tape lot', [
-      el('h3', { text: 'Izsniegt numurus' }),
-      el('label', { class: 'field' }, [el('span', { text: 'Vārds, uzvārds' }), nameIn]),
-      el('label', { class: 'field' }, [el('span', { text: 'Summa, €' }), sumIn]),
-      d.mode === 'B' ? el('label', { class: 'opt' }, [self, el('span', { class: 'box', 'aria-hidden': 'true', text: '✓' }), el('span', { text: 'Samaksāts tieši DCCC (nav skaidra nauda)' })]) : null,
+      el('h3', { text: D.give }),
+      el('label', { class: 'field' }, [el('span', { text: D.name }), nameIn]),
+      el('label', { class: 'field' }, [el('span', { text: D.sum }), sumIn]),
+      d.mode === 'B' ? el('label', { class: 'opt' }, [self, el('span', { class: 'box', 'aria-hidden': 'true', text: '✓' }), el('span', { text: D.self })]) : null,
       btn, msg
     ])]);
     form.addEventListener('submit', function (e) {
       e.preventDefault(); btn.disabled = true;
       api('POST', { desk: S.desk, action: 'sell', name: nameIn.value, amount: Number(sumIn.value), kind: self.checked ? 'self' : 'cash', ref: r }).then(function (j) {
         if (j.desk) { S.deskData = j.desk; S.given = j.given; return render(); }
-        btn.disabled = false; msg.textContent = j.error === 'amount' ? 'Vajag vārdu un veselu summu no 10 līdz 300 €.' : errText(j.error); msg.hidden = false;
+        btn.disabled = false; msg.textContent = j.error === 'amount' ? D.bad : errText(j.error); msg.hidden = false;
       });
     });
     var noIn = el('input', { type: 'text', inputmode: 'numeric', maxlength: '4' }), hit = el('p', { class: 'price', hidden: true });
     var find = el('form', { novalidate: true }, [card('sage lot', [
-      el('h3', { text: 'Kam ir šis numurs?' }), el('label', { class: 'field', style: 'margin-top:0' }, [el('span', { text: 'Izvilktais numurs' }), noIn]),
-      el('button', { type: 'submit', class: 'btn ghost', text: 'Atrast' }), hit
+      el('h3', { text: D.find }), el('label', { class: 'field', style: 'margin-top:0' }, [el('span', { text: D.drawn }), noIn]),
+      el('button', { type: 'submit', class: 'btn ghost', text: D.go }), hit
     ])]);
     find.addEventListener('submit', function (e) {
       e.preventDefault();
-      api('POST', { desk: S.desk, action: 'find', no: Number(noIn.value) }).then(function (j) { hit.hidden = false; hit.style.marginTop = '14px'; hit.textContent = j.found ? j.found.no + ' — ' + j.found.name : j.error === 'no_ticket' ? 'Tāda numura nav' : errText(j.error); });
+      api('POST', { desk: S.desk, action: 'find', no: Number(noIn.value) }).then(function (j) { hit.hidden = false; hit.style.marginTop = '14px'; hit.textContent = j.found ? j.found.no + ' — ' + j.found.name : j.error === 'no_ticket' ? D.none : errText(j.error); });
     });
     var g = S.given;
-    return zone('Izlozes galds', d.mode === 'A' ? 'caur biedrību' : 'tieši DCCC', [
-      g ? card('yellow tape lot', [el('h3', { text: g.name + ', ' + g.amount + ' €' }), el('ul', { class: 'tix' }, g.numbers.map(function (n) { return el('li', { text: String(n) }); })), el('p', { text: 'Uzraksti numurus uz lapiņas viesim un ieliec burkā tādus pašus.' })]) : null,
+    return zone(D.h, d.mode === 'A' ? D.modeA : D.modeB, [
+      g ? card('yellow tape lot', [el('h3', { text: g.name + ', ' + g.amount + ' €' }), el('ul', { class: 'tix' }, g.numbers.map(function (n) { return el('li', { text: String(n) }); })), el('p', { text: D.slip })]) : null,
       form, find,
-      card('blue lot', [el('dl', { style: 'margin:0;border:0;padding:0' }, [el('dt', { text: 'Kopā' }), el('dd', { text: d.total + ' €' }), el('dt', { text: 'Skaidrā naudā' }), el('dd', { text: d.cash + ' €' }), el('dt', { text: 'Izsniegti numuri' }), el('dd', { text: d.count + ', pēdējais ' + d.last })])])
+      card('blue lot', [el('dl', { style: 'margin:0;border:0;padding:0' }, [el('dt', { text: D.total }), el('dd', { text: d.total + ' €' }), el('dt', { text: D.cash }), el('dd', { text: d.cash + ' €' }), el('dt', { text: D.given }), el('dd', { text: d.count + ', ' + D.last + ' ' + d.last })])])
     ], 'narrow');
   }
 
